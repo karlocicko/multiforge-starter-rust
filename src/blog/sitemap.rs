@@ -5,7 +5,7 @@ use laravel::url;
 use crate::accounts::User;
 use crate::blog::{Category, Post};
 
-/// The sitemap of the blog index, every public post, and the categories and authors with public posts.
+/// The sitemap of the blog index, every indexable public post, and the categories and authors with public posts.
 pub async fn sitemapXml() -> laravel::Result<String> {
     let mut entries = vec![(url::to("/blog"), None, "daily", "0.8")];
 
@@ -15,7 +15,8 @@ pub async fn sitemapXml() -> laravel::Result<String> {
         .get()
         .await?;
 
-    for post in &posts {
+    // A noindex post stays out of search results, but still makes its category and author public.
+    for post in posts.iter().filter(|post| !post.noindex) {
         entries.push((
             url::to(&post.publicPath()),
             Some(post.updated_at.to_string()),

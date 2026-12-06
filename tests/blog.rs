@@ -113,6 +113,11 @@ async fn aNewPostShowsUpDespiteTheCache(app: Application) -> laravel::Result<()>
 async fn robotsAndSitemapListThePublicPages(app: Application) -> laravel::Result<()> {
     let post = Post::factory().published().create().await?;
     let draft = Post::factory().create().await?;
+    let hidden = Post::factory()
+        .published()
+        .state(|p, _| p.noindex(true))
+        .create()
+        .await?;
 
     let robots = app.get("/robots.txt").await;
     robots.assert_ok();
@@ -123,6 +128,7 @@ async fn robotsAndSitemapListThePublicPages(app: Application) -> laravel::Result
     sitemap.assert_ok();
     assert!(sitemap.text().contains(&format!("/blog/{}</loc>", post.slug)));
     assert!(!sitemap.text().contains(&format!("/blog/{}</loc>", draft.slug)));
+    assert!(!sitemap.text().contains(&format!("/blog/{}</loc>", hidden.slug)));
 
     Ok(())
 }

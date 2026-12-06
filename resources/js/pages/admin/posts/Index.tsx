@@ -68,10 +68,11 @@ export default function PostsIndex({ posts, filters: serverFilters, categories, 
             only: reload,
             preserveState: true,
             replace: true,
-            // A failed reload keeps the old results, so the controls go back to the filters they show.
+            // A failed reload keeps the old results, so the selects go back to the filters they show.
+            // The search box keeps its own text, so the search stays as typed for the next request.
             // A newer selection cancels this visit instead of failing it, so it is never reset here.
-            onHttpException: () => setFilters(serverFilters),
-            onNetworkError: () => setFilters(serverFilters),
+            onHttpException: () => setFilters((current) => ({ ...serverFilters, search: current.search })),
+            onNetworkError: () => setFilters((current) => ({ ...serverFilters, search: current.search })),
         });
     };
 
