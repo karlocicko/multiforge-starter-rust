@@ -42,7 +42,7 @@ export default function AppLayout({ breadcrumbs = [], children }: Props) {
                 <Sidebar.Header>
                     <Sidebar.Menu>
                         <Sidebar.MenuButton href={routes.home()} icon={<AppLogo className="size-5" />}>
-                            {name}
+                            <span className="uppercase">{name}</span>
                         </Sidebar.MenuButton>
                     </Sidebar.Menu>
                 </Sidebar.Header>
@@ -72,7 +72,7 @@ export default function AppLayout({ breadcrumbs = [], children }: Props) {
             </Sidebar>
 
             <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-kumo-canvas">
-                <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-kumo-line bg-kumo-canvas px-4">
+                <header className="sticky top-0 z-10 flex h-[58px] shrink-0 items-center gap-3 border-b border-kumo-line bg-kumo-canvas px-4">
                     <Sidebar.Trigger />
                     {breadcrumbs.length > 0 && (
                         <Breadcrumbs size="sm">

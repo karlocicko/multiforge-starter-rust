@@ -2,7 +2,7 @@ import { Link, Text } from '@cloudflare/kumo';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import AppLogo from '@/components/app-logo';
+import AppBrand from '@/components/app-brand';
 import { routes } from '@/routes';
 
 const navigation = [
@@ -17,12 +17,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <div className="flex min-h-screen flex-col bg-kumo-canvas text-kumo-default">
             <header className="sticky top-0 z-10 border-b border-kumo-line bg-kumo-canvas">
                 <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-6 px-6 py-3">
-                    <Link href={routes.home()} variant="plain" className="flex items-center gap-2.5">
-                        <AppLogo />
-                        <Text variant="heading" as="span">
-                            {name}
-                        </Text>
-                    </Link>
+                    <AppBrand />
 
                     <nav className="flex items-center gap-1">
                         {navigation.map((item) => (
