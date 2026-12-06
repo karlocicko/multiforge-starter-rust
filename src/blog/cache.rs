@@ -49,8 +49,13 @@ where
 }
 
 /// Makes every cached blog page stale after a post, category, author, or settings change.
+///
+/// The change it follows is already saved, so a cache outage is logged instead of failing the
+/// request; reporting the save as failed would invite a retry that saves it twice.
 pub async fn flush() -> laravel::Result<()> {
-    cache::increment_or_add(GENERATION_KEY, 1, 3650.days()).await?;
+    if let Err(error) = cache::increment_or_add(GENERATION_KEY, 1, 3650.days()).await {
+        tracing::error!(%error, "could not flush the blog cache");
+    }
 
     Ok(())
 }

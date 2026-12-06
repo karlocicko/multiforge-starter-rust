@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 
 use crate::blog::Post;
+use crate::support;
 
 #[model]
 pub struct Category {
@@ -22,28 +23,14 @@ pub struct Category {
 impl Category {
     /// A slug derived from `source` that no other category has, falling back to `category`.
     pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
-        let base = match source.ascii().slug() {
-            slug if slug.is_empty() => "category".to_owned(),
-            slug => slug,
-        };
-
-        let mut candidate = base.clone();
-        let mut counter = 1;
-
-        loop {
-            let taken = Category::query()
-                .filter(Category::slug.eq(&candidate))
+        support::uniqueSlug(source, "category", |candidate| async move {
+            Category::query()
+                .filter(Category::slug.eq(candidate))
                 .filter(ignore.map(|id| Category::id.ne(id)))
                 .exists()
-                .await?;
-
-            if !taken {
-                return Ok(candidate);
-            }
-
-            candidate = format!("{base}-{counter}");
-            counter += 1;
-        }
+                .await
+        })
+        .await
     }
 
     pub fn publicPath(&self) -> String {

@@ -1,5 +1,6 @@
 //! Site-wide configuration shared by the admin and the public blog.
 
+pub mod actions;
 mod setting;
 mod settings;
 

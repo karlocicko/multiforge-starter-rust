@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use crate::accounts::User;
 use crate::blog::{Category, Media};
+use crate::support;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -101,6 +102,67 @@ impl Post {
     pub fn emptyDocument() -> Value {
         json!({ "type": "doc", "content": [] })
     }
+
+    /// A slug derived from `source` that no other post has, falling back to `post`.
+    pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
+        support::uniqueSlug(source, "post", |candidate| async move {
+            Post::query()
+                .filter(Post::slug.eq(candidate))
+                .filter(ignore.map(|id| Post::id.ne(id)))
+                .exists()
+                .await
+        })
+        .await
+    }
+
+    /// The status and publish time to store for a requested status.
+    ///
+    /// `submitted` is `None` when the request left the time out, which keeps `existing`, and
+    /// `Some(None)` when the editor cleared it. A public post without a publish time goes live
+    /// now. A public post with a future time is scheduled, and one with a past time is published.
+    /// Drafts and archived posts keep the time as is.
+    pub fn resolvePublication(
+        requested: PostStatus,
+        submitted: Option<Option<Timestamp>>,
+        existing: Option<Timestamp>,
+        now: Timestamp,
+    ) -> (PostStatus, Option<Timestamp>) {
+        let publishedAt = submitted.unwrap_or(existing);
+
+        if !requested.isPublic() {
+            return (requested, publishedAt);
+        }
+
+        match publishedAt {
+            Some(publishedAt) if publishedAt > now => (PostStatus::Scheduled, Some(publishedAt)),
+            Some(publishedAt) => (PostStatus::Published, Some(publishedAt)),
+            None => (PostStatus::Published, Some(now)),
+        }
+    }
+}
+
+/// The editable fields of a post, the input of the create and update actions.
+///
+/// A missing slug is generated from the title, a missing author falls back to the editor, and
+/// missing content keeps the current document.
+pub struct PostData {
+    pub title: String,
+    pub slug: Option<String>,
+    pub excerpt: Option<String>,
+    pub content: Option<Value>,
+    pub category_id: Option<u64>,
+    pub author_id: Option<u64>,
+    pub featured_image_id: Option<u64>,
+    pub og_image_id: Option<u64>,
+    pub status: PostStatus,
+    /// `None` keeps the current publish time; `Some(None)` clears it.
+    pub published_at: Option<Option<Timestamp>>,
+    pub seo_title: Option<String>,
+    pub seo_description: Option<String>,
+    pub canonical_url: Option<String>,
+    pub og_title: Option<String>,
+    pub og_description: Option<String>,
+    pub noindex: bool,
 }
 
 #[factory(Post)]

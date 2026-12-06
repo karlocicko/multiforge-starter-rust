@@ -6,6 +6,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 
 use crate::blog::Post;
+use crate::support;
 
 #[model]
 #[derive(Authenticatable, MustVerifyEmail)]
@@ -48,30 +49,16 @@ impl User {
             .collect()
     }
 
-    /// A slug derived from `source` that no other user has, falling back to `author`...
+    /// A slug derived from `source` that no other user has, falling back to `author`.
     pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
-        let base = match source.ascii().slug() {
-            slug if slug.is_empty() => "author".to_owned(),
-            slug => slug,
-        };
-
-        let mut candidate = base.clone();
-        let mut counter = 1;
-
-        loop {
-            let mut taken = User::query().filter(User::slug.eq(&candidate));
-
-            if let Some(id) = ignore {
-                taken = taken.filter(User::id.ne(id));
-            }
-
-            if !taken.exists().await? {
-                return Ok(candidate);
-            }
-
-            candidate = format!("{base}-{counter}");
-            counter += 1;
-        }
+        support::uniqueSlug(source, "author", |candidate| async move {
+            User::query()
+                .filter(User::slug.eq(candidate))
+                .filter(ignore.map(|id| User::id.ne(id)))
+                .exists()
+                .await
+        })
+        .await
     }
 }
 
