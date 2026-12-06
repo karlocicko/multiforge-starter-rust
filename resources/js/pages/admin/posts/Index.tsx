@@ -1,5 +1,6 @@
 import { Empty, LayerCard, Link, LinkButton, Select, Table, Text } from '@cloudflare/kumo';
 import { router } from '@inertiajs/react';
+import { useState } from 'react';
 import { NewspaperIcon, PlusIcon } from '@phosphor-icons/react';
 
 import ConfirmDeleteButton from '@/components/admin/confirm-delete-button';
@@ -41,7 +42,16 @@ type Props = {
 const reload = ['posts', 'filters'];
 const all = 'all';
 
-export default function PostsIndex({ posts, filters, categories, statuses }: Props) {
+export default function PostsIndex({ posts, filters: serverFilters, categories, statuses }: Props) {
+    // The filters as selected, ahead of a pending reload, so a search sent meanwhile includes them.
+    const [filters, setFilters] = useState(serverFilters);
+    const [syncedFilters, setSyncedFilters] = useState(serverFilters);
+
+    if (serverFilters !== syncedFilters) {
+        setSyncedFilters(serverFilters);
+        setFilters(serverFilters);
+    }
+
     /** The filters as query parameters, without empty ones. */
     const queryFrom = (values: Partial<Filters>) =>
         Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== '')) as Record<
@@ -51,7 +61,10 @@ export default function PostsIndex({ posts, filters, categories, statuses }: Pro
 
     /** Reloads the list with one filter changed, keeping the others. */
     const applyFilter = (changes: Partial<Filters>) => {
-        router.get(routes.admin.posts.index(), queryFrom({ ...filters, ...changes }), {
+        const next = { ...filters, ...changes };
+        setFilters(next);
+
+        router.get(routes.admin.posts.index(), queryFrom(next), {
             only: reload,
             preserveState: true,
             replace: true,
