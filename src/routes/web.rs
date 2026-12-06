@@ -80,6 +80,14 @@ pub fn routes(route: &mut Router) {
                 route
                     .get("/", admin::dashboard::show)
                     .with_head(Head::new().title("Dashboard"));
+
+                route
+                    .get("/categories", admin::categories::index)
+                    .with_head(Head::new().title("Categories"));
+                route.post("/categories", admin::categories::store);
+                route.get("/categories/{category}/edit", admin::categories::edit);
+                route.put("/categories/{category}", admin::categories::update);
+                route.delete("/categories/{category}", admin::categories::destroy);
             });
     });
 
