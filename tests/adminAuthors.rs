@@ -6,17 +6,30 @@ use laravel::testing::prelude::*;
 const PASSWORD: &str = "Password1!secret";
 
 #[laravel::test]
-async fn guests_cannot_see_authors(app: Application) -> laravel::Result<()> {
+async fn guestsCannotSeeAuthors(app: Application) -> laravel::Result<()> {
     app.get("/admin/authors").await.assert_redirect_to("/login");
 
     Ok(())
 }
 
 #[laravel::test]
-async fn the_index_searches_and_marks_who_can_be_deleted(app: Application) -> laravel::Result<()> {
-    let admin = User::factory().state(|u, _| u.name("Admin")).create().await?;
-    let empty = User::factory().state(|u, _| u.name("Agent 0")).create().await?;
-    let busy = User::factory().state(|u, _| u.name("Busy Writer")).create().await?;
+async fn theIndexSearchesAndMarksWhoCanBeDeleted(app: Application) -> laravel::Result<()> {
+    let admin = User::factory()
+        .state(|u, _| u.name("Admin").slug(Some("admin")).email("admin@example.com"))
+        .create()
+        .await?;
+    let empty = User::factory()
+        .state(|u, _| u.name("Agent 0").slug(Some("agent-0")).email("agent-zero@example.com"))
+        .create()
+        .await?;
+    let busy = User::factory()
+        .state(|u, _| {
+            u.name("Busy Writer")
+                .slug(Some("busy-writer"))
+                .email("busy@example.com")
+        })
+        .create()
+        .await?;
     Post::factory().for_(Post::author, &busy).create().await?;
 
     app.get("/admin/authors?search=0")
@@ -43,7 +56,7 @@ async fn the_index_searches_and_marks_who_can_be_deleted(app: Application) -> la
 }
 
 #[laravel::test]
-async fn creating_an_author_slugifies_the_slug_and_verifies_them(app: Application) -> laravel::Result<()> {
+async fn creatingAnAuthorSlugifiesTheSlugAndVerifiesThem(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
 
     app.post("/admin/authors")
@@ -73,7 +86,7 @@ async fn creating_an_author_slugifies_the_slug_and_verifies_them(app: Applicatio
 }
 
 #[laravel::test]
-async fn a_new_author_needs_a_password_and_valid_urls(app: Application) -> laravel::Result<()> {
+async fn aNewAuthorNeedsAPasswordAndValidUrls(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
 
     app.post("/admin/authors")
@@ -91,13 +104,13 @@ async fn a_new_author_needs_a_password_and_valid_urls(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn renaming_a_slug_redirects_the_old_profile(app: Application) -> laravel::Result<()> {
+async fn renamingASlugRedirectsTheOldProfile(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
     let author = User::factory()
         .state(|u, _| u.slug(Some("old-author")))
         .create()
         .await?;
-    let password_before = author.password.clone();
+    let passwordBefore = author.password.clone();
 
     app.put(format!("/admin/authors/{}", author.id))
         .acting_as(&admin)
@@ -113,7 +126,7 @@ async fn renaming_a_slug_redirects_the_old_profile(app: Application) -> laravel:
     let author = author.fresh().await?.expect("author exists");
     assert_eq!(author.name, "New Name");
     assert_eq!(author.slug.as_deref(), Some("new-author"));
-    assert_eq!(author.password, password_before);
+    assert_eq!(author.password, passwordBefore);
 
     let redirect = Redirect::query()
         .filter(Redirect::from_path.eq("/blog/authors/old-author"))
@@ -131,7 +144,7 @@ async fn renaming_a_slug_redirects_the_old_profile(app: Application) -> laravel:
 }
 
 #[laravel::test]
-async fn admins_cannot_delete_themselves_or_authors_with_posts(app: Application) -> laravel::Result<()> {
+async fn adminsCannotDeleteThemselvesOrAuthorsWithPosts(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
     let busy = User::factory().create().await?;
     Post::factory().for_(Post::author, &busy).create().await?;
@@ -149,7 +162,7 @@ async fn admins_cannot_delete_themselves_or_authors_with_posts(app: Application)
 }
 
 #[laravel::test]
-async fn admins_can_delete_authors_without_posts(app: Application) -> laravel::Result<()> {
+async fn adminsCanDeleteAuthorsWithoutPosts(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
     let author = User::factory().create().await?;
 

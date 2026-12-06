@@ -8,13 +8,13 @@ use crate::blog::actions::redirects;
 use crate::blog::{AuthorData, cache as blog_cache};
 
 /// Updates an author, and their password when one is given. Renaming their slug redirects the old profile URL to the new one.
-pub async fn update(mut author: User, data: AuthorData, password: Option<&Password>) -> laravel::Result<User> {
-    let old_path = author.slug.is_some().then(|| author.public_path());
+pub async fn updateAuthor(mut author: User, data: AuthorData, password: Option<&Password>) -> laravel::Result<User> {
+    let oldPath = author.slug.is_some().then(|| author.publicPath());
 
     let author = cache::lock(SLUG_LOCK, 10.seconds())?
         .block(5.seconds())
         .get(async || {
-            let slug = User::unique_slug(data.slug.as_deref().unwrap_or(&data.name), Some(author.id)).await?;
+            let slug = User::uniqueSlug(data.slug.as_deref().unwrap_or(&data.name), Some(author.id)).await?;
 
             let mut changes = author
                 .update()
@@ -36,8 +36,8 @@ pub async fn update(mut author: User, data: AuthorData, password: Option<&Passwo
         })
         .await?;
 
-    if let Some(old_path) = old_path.filter(|old_path| *old_path != author.public_path()) {
-        redirects::sync_slug(&old_path, &author.public_path()).await?;
+    if let Some(oldPath) = oldPath.filter(|oldPath| *oldPath != author.publicPath()) {
+        redirects::syncSlugRedirect(&oldPath, &author.publicPath()).await?;
     }
 
     blog_cache::flush().await?;

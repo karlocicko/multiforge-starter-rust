@@ -2,7 +2,7 @@ use laravel::pagination::Paginator;
 use serde::Serialize;
 
 use crate::blog::Category;
-use crate::http::view_models::admin::SearchFilters;
+use crate::http::viewModels::admin::SearchFilters;
 
 /// `admin/categories/Index`
 #[derive(Serialize)]

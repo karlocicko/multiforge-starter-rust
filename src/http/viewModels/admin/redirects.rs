@@ -2,7 +2,7 @@ use laravel::pagination::Paginator;
 use serde::Serialize;
 
 use crate::blog::Redirect;
-use crate::http::view_models::admin::SearchFilters;
+use crate::http::viewModels::admin::SearchFilters;
 
 /// `admin/redirects/Index`
 #[derive(Serialize)]

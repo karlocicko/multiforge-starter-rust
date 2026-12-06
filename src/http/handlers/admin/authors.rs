@@ -7,7 +7,7 @@ use crate::blog::AuthorPolicy;
 use crate::blog::actions::authors;
 use crate::http::requests::admin::AuthorRequest;
 use crate::http::toast;
-use crate::http::view_models::admin::{AuthorIndexPage, AuthorRow, SearchFilters};
+use crate::http::viewModels::admin::{AuthorIndexPage, AuthorRow, SearchFilters};
 
 pub async fn index(viewer: Authenticated<User>, Query(filters): Query<SearchFilters>) -> laravel::Result<Page> {
     let authors = User::query()
@@ -31,10 +31,10 @@ pub async fn index(viewer: Authenticated<User>, Query(filters): Query<SearchFilt
 }
 
 pub async fn store(Valid(form): Valid<AuthorRequest>) -> laravel::Result<Redirect> {
-    let (data, password) = form.into_parts();
+    let (data, password) = form.intoParts();
     let password = password.or_abort(422)?;
 
-    authors::create(data, &password).await?;
+    authors::createAuthor(data, &password).await?;
 
     toast::success("Author created.")?;
 
@@ -42,9 +42,9 @@ pub async fn store(Valid(form): Valid<AuthorRequest>) -> laravel::Result<Redirec
 }
 
 pub async fn update(user: User, Valid(form): Valid<AuthorRequest>) -> laravel::Result<Redirect> {
-    let (data, password) = form.into_parts();
+    let (data, password) = form.intoParts();
 
-    authors::update(user, data, password.as_ref()).await?;
+    authors::updateAuthor(user, data, password.as_ref()).await?;
 
     toast::success("Author updated.")?;
 
@@ -54,7 +54,7 @@ pub async fn update(user: User, Valid(form): Valid<AuthorRequest>) -> laravel::R
 pub async fn destroy(viewer: Authenticated<User>, user: User) -> laravel::Result<Redirect> {
     viewer.authorize(AuthorPolicy::delete, &user).await?;
 
-    authors::delete(user).await?;
+    authors::deleteAuthor(user).await?;
 
     toast::success("Author deleted.")?;
 

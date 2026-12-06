@@ -1,15 +1,13 @@
 use app::accounts::User;
 use app::http::handlers::admin::dashboard;
-use app::http::handlers::auth::{email_verification, sessions};
+use app::http::handlers::auth::{emailVerification, sessions};
 use laravel::auth::{ResetPasswordEmail, VerificationEmail};
 use laravel::mail;
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn the_login_screen_offers_registration_only_before_the_first_user_exists(
-    app: Application,
-) -> laravel::Result<()> {
+async fn theLoginScreenOffersRegistrationOnlyBeforeTheFirstUserExists(app: Application) -> laravel::Result<()> {
     app.get("/login")
         .await
         .assert_ok()
@@ -25,7 +23,7 @@ async fn the_login_screen_offers_registration_only_before_the_first_user_exists(
 }
 
 #[laravel::test]
-async fn users_can_log_in_and_land_on_the_dashboard(app: Application) -> laravel::Result<()> {
+async fn usersCanLogInAndLandOnTheDashboard(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/login")
@@ -42,7 +40,7 @@ async fn users_can_log_in_and_land_on_the_dashboard(app: Application) -> laravel
 }
 
 #[laravel::test]
-async fn the_login_email_is_case_insensitive(app: Application) -> laravel::Result<()> {
+async fn theLoginEmailIsCaseInsensitive(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/login")
@@ -54,7 +52,7 @@ async fn the_login_email_is_case_insensitive(app: Application) -> laravel::Resul
 }
 
 #[laravel::test]
-async fn users_can_not_log_in_with_a_wrong_password(app: Application) -> laravel::Result<()> {
+async fn usersCanNotLogInWithAWrongPassword(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/login")
@@ -68,7 +66,7 @@ async fn users_can_not_log_in_with_a_wrong_password(app: Application) -> laravel
 }
 
 #[laravel::test]
-async fn logins_are_rate_limited_after_five_failures(app: Application) -> laravel::Result<()> {
+async fn loginsAreRateLimitedAfterFiveFailures(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     for _ in 0..5 {
@@ -88,7 +86,7 @@ async fn logins_are_rate_limited_after_five_failures(app: Application) -> larave
 }
 
 #[laravel::test]
-async fn users_can_log_out(app: Application) -> laravel::Result<()> {
+async fn usersCanLogOut(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/logout")
@@ -101,7 +99,7 @@ async fn users_can_log_out(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn the_first_user_registers_as_a_verified_admin(app: Application) -> laravel::Result<()> {
+async fn theFirstUserRegistersAsAVerifiedAdmin(app: Application) -> laravel::Result<()> {
     app.get("/register")
         .await
         .assert_ok()
@@ -130,7 +128,7 @@ async fn the_first_user_registers_as_a_verified_admin(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn registration_closes_once_a_user_exists(app: Application) -> laravel::Result<()> {
+async fn registrationClosesOnceAUserExists(app: Application) -> laravel::Result<()> {
     User::factory().create().await?;
 
     app.get("/register").await.assert_not_found();
@@ -152,14 +150,14 @@ async fn registration_closes_once_a_user_exists(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
-async fn guests_are_sent_to_the_login_page_from_the_admin(app: Application) -> laravel::Result<()> {
+async fn guestsAreSentToTheLoginPageFromTheAdmin(app: Application) -> laravel::Result<()> {
     app.get("/admin").await.assert_redirect_to(route!(sessions::create)?);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn users_can_reset_their_password_with_the_emailed_token(app: Application) -> laravel::Result<()> {
+async fn usersCanResetTheirPasswordWithTheEmailedToken(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
     let user = User::factory().create().await?;
 
@@ -198,7 +196,7 @@ async fn users_can_reset_their_password_with_the_emailed_token(app: Application)
 }
 
 #[laravel::test]
-async fn a_password_can_not_be_reset_with_an_invalid_token(app: Application) -> laravel::Result<()> {
+async fn aPasswordCanNotBeResetWithAnInvalidToken(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/reset-password")
@@ -216,13 +214,13 @@ async fn a_password_can_not_be_reset_with_an_invalid_token(app: Application) -> 
 }
 
 #[laravel::test]
-async fn unverified_users_are_sent_to_the_verification_notice(app: Application) -> laravel::Result<()> {
+async fn unverifiedUsersAreSentToTheVerificationNotice(app: Application) -> laravel::Result<()> {
     let user = User::factory().unverified().create().await?;
 
     app.get("/admin")
         .acting_as(&user)
         .await
-        .assert_redirect_to(route!(email_verification::show)?);
+        .assert_redirect_to(route!(emailVerification::show)?);
 
     app.get("/email/verify")
         .acting_as(&user)
@@ -234,7 +232,7 @@ async fn unverified_users_are_sent_to_the_verification_notice(app: Application) 
 }
 
 #[laravel::test]
-async fn users_can_verify_their_email_with_the_emailed_link(app: Application) -> laravel::Result<()> {
+async fn usersCanVerifyTheirEmailWithTheEmailedLink(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
     let user = User::factory().unverified().create().await?;
 
@@ -257,7 +255,7 @@ async fn users_can_verify_their_email_with_the_emailed_link(app: Application) ->
 }
 
 #[laravel::test]
-async fn verified_users_get_no_new_verification_email(app: Application) -> laravel::Result<()> {
+async fn verifiedUsersGetNoNewVerificationEmail(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
     let user = User::factory().create().await?;
 
@@ -272,7 +270,7 @@ async fn verified_users_get_no_new_verification_email(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn the_password_confirmation_screen_requires_authentication(app: Application) -> laravel::Result<()> {
+async fn thePasswordConfirmationScreenRequiresAuthentication(app: Application) -> laravel::Result<()> {
     app.get("/user/confirm-password")
         .await
         .assert_redirect_to(route!(sessions::create)?);
@@ -289,7 +287,7 @@ async fn the_password_confirmation_screen_requires_authentication(app: Applicati
 }
 
 #[laravel::test]
-async fn the_make_admin_command_creates_a_verified_admin(app: Application) -> laravel::Result<()> {
+async fn theMakeAdminCommandCreatesAVerifiedAdmin(app: Application) -> laravel::Result<()> {
     app.command("make:admin Grace@Example.com --name=Grace --password=secret-password")
         .await
         .assert_successful()

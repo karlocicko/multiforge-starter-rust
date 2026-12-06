@@ -3,7 +3,7 @@ use laravel::{Application, inertia, model};
 
 use crate::accounts::User;
 use crate::http::middleware::HandleInertiaRequests;
-use crate::http::middleware::handle_redirects::handle_redirects;
+use crate::http::middleware::handleRedirects::handleRedirects;
 use crate::routes;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -24,7 +24,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.prepend(handle_redirects);
+                web.prepend(handleRedirects);
                 web.append(inertia::middleware(HandleInertiaRequests));
             });
         })

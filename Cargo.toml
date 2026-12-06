@@ -18,6 +18,10 @@ thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"
 
+# Project convention: our own functions, methods, modules, and variables are camelCase.
+[lints.rust]
+non_snake_case = "allow"
+
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
 debug = "line-tables-only"

@@ -8,11 +8,11 @@ use crate::accounts::User;
 use crate::blog::{AuthorData, cache as blog_cache};
 
 /// Creates an author account, already verified, with a unique slug.
-pub async fn create(data: AuthorData, password: &Password) -> laravel::Result<User> {
+pub async fn createAuthor(data: AuthorData, password: &Password) -> laravel::Result<User> {
     let author = cache::lock(SLUG_LOCK, 10.seconds())?
         .block(5.seconds())
         .get(async || {
-            let slug = User::unique_slug(data.slug.as_deref().unwrap_or(&data.name), None).await?;
+            let slug = User::uniqueSlug(data.slug.as_deref().unwrap_or(&data.name), None).await?;
 
             create!(User {
                 name: &data.name,

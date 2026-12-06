@@ -3,7 +3,7 @@ use laravel::inertia::{self, Page};
 use laravel::prelude::*;
 
 use crate::http::handlers::settings::security;
-use crate::http::middleware::password_confirmation;
+use crate::http::middleware::passwordConfirmation;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -17,9 +17,9 @@ pub async fn show() -> Page {
 }
 
 pub async fn store(session: Session, Valid(_form): Valid<ConfirmPassword>) -> laravel::Result<Redirect> {
-    password_confirmation::confirm(&session);
+    passwordConfirmation::confirm(&session);
 
-    Ok(match password_confirmation::pull_destination(&session) {
+    Ok(match passwordConfirmation::pullDestination(&session) {
         Some(url) => Redirect::to(url),
         None => redirect!(security::edit),
     })

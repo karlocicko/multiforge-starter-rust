@@ -8,11 +8,11 @@ use crate::blog::Redirect;
 /// Points `from_path` at `to_path` after a slug change, without creating loops.
 ///
 /// Any redirect that started at the new path is removed, since that path now serves content.
-pub async fn sync_slug(from_path: &str, to_path: &str) -> laravel::Result<Option<Redirect>> {
-    let from = Redirect::normalize_path(from_path);
-    let to = Redirect::normalize_path(to_path);
+pub async fn syncSlugRedirect(fromPath: &str, toPath: &str) -> laravel::Result<Option<Redirect>> {
+    let from = Redirect::normalizePath(fromPath);
+    let to = Redirect::normalizePath(toPath);
 
-    if from == to || would_create_loop(&from, &to).await? {
+    if from == to || wouldCreateLoop(&from, &to).await? {
         return Ok(None);
     }
 
@@ -35,7 +35,7 @@ pub async fn sync_slug(from_path: &str, to_path: &str) -> laravel::Result<Option
 }
 
 /// Follows the redirect chain from `to` and reports whether it leads back to `from`.
-async fn would_create_loop(from: &str, to: &str) -> laravel::Result<bool> {
+async fn wouldCreateLoop(from: &str, to: &str) -> laravel::Result<bool> {
     let mut visited = HashSet::from([from.to_owned()]);
     let mut current = Some(to.to_owned());
 

@@ -3,7 +3,7 @@ use serde::Serialize;
 
 use crate::accounts::User;
 use crate::blog::AuthorPolicy;
-use crate::http::view_models::admin::SearchFilters;
+use crate::http::viewModels::admin::SearchFilters;
 
 /// `admin/authors/Index`; authors are created and edited in dialogs on this page.
 #[derive(Serialize)]
@@ -29,11 +29,11 @@ pub struct AuthorRow {
 impl AuthorRow {
     /// Expects `posts` to be counted with `with_count`.
     pub fn new(author: User, viewer: &User) -> Self {
-        let posts_count = author.posts.count();
+        let postsCount = author.posts.count();
 
         AuthorRow {
-            can_delete: AuthorPolicy::can_delete(viewer, &author, posts_count),
-            posts_count,
+            can_delete: AuthorPolicy::canDelete(viewer, &author, postsCount),
+            posts_count: postsCount,
             id: author.id,
             name: author.name,
             slug: author.slug,

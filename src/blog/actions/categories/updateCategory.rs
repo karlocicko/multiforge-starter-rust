@@ -1,8 +1,8 @@
 use crate::blog::{Category, CategoryData, cache};
 
 /// Updates a category, keeping its slug unique among the other categories.
-pub async fn update(mut category: Category, data: CategoryData) -> laravel::Result<Category> {
-    let slug = Category::unique_slug(data.slug.as_deref().unwrap_or(&data.name), Some(category.id)).await?;
+pub async fn updateCategory(mut category: Category, data: CategoryData) -> laravel::Result<Category> {
+    let slug = Category::uniqueSlug(data.slug.as_deref().unwrap_or(&data.name), Some(category.id)).await?;
 
     category
         .update()

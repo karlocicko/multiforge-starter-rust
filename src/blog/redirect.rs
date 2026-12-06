@@ -47,15 +47,15 @@ pub struct RedirectData {
 
 impl Redirect {
     /// The redirect for a request path, if one is configured.
-    pub async fn for_path(path: &str) -> laravel::Result<Option<Redirect>> {
+    pub async fn forPath(path: &str) -> laravel::Result<Option<Redirect>> {
         Redirect::query()
-            .filter(Redirect::from_path.eq(Redirect::normalize_path(path)))
+            .filter(Redirect::from_path.eq(Redirect::normalizePath(path)))
             .first()
             .await
     }
 
     /// Normalizes a path or absolute URL to `/segment/...` without a trailing slash.
-    pub fn normalize_path(path: &str) -> String {
+    pub fn normalizePath(path: &str) -> String {
         let path = path.trim();
         let path = ["http://", "https://"]
             .iter()
@@ -85,11 +85,11 @@ mod tests {
     use super::Redirect;
 
     #[test]
-    fn normalizes_paths_and_urls() {
-        assert_eq!(Redirect::normalize_path(""), "/");
-        assert_eq!(Redirect::normalize_path(" blog/old/ "), "/blog/old");
-        assert_eq!(Redirect::normalize_path("//blog//"), "/blog");
-        assert_eq!(Redirect::normalize_path("https://example.com"), "/");
-        assert_eq!(Redirect::normalize_path("https://example.com/blog/a/?x=1"), "/blog/a");
+    fn normalizesPathsAndUrls() {
+        assert_eq!(Redirect::normalizePath(""), "/");
+        assert_eq!(Redirect::normalizePath(" blog/old/ "), "/blog/old");
+        assert_eq!(Redirect::normalizePath("//blog//"), "/blog");
+        assert_eq!(Redirect::normalizePath("https://example.com"), "/");
+        assert_eq!(Redirect::normalizePath("https://example.com/blog/a/?x=1"), "/blog/a");
     }
 }

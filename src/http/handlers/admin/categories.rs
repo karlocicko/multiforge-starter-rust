@@ -6,7 +6,7 @@ use crate::blog::Category;
 use crate::blog::actions::categories;
 use crate::http::requests::admin::CategoryRequest;
 use crate::http::toast;
-use crate::http::view_models::admin::{CategoryEditPage, CategoryIndexPage, CategoryRow, SearchFilters};
+use crate::http::viewModels::admin::{CategoryEditPage, CategoryIndexPage, CategoryRow, SearchFilters};
 
 pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page> {
     let categories = Category::query()
@@ -26,7 +26,7 @@ pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page
 }
 
 pub async fn store(Valid(form): Valid<CategoryRequest>) -> laravel::Result<Redirect> {
-    categories::create(form.into()).await?;
+    categories::createCategory(form.into()).await?;
 
     toast::success("Category created.")?;
 
@@ -45,7 +45,7 @@ pub async fn edit(category: Category) -> laravel::Result<Page> {
 }
 
 pub async fn update(category: Category, Valid(form): Valid<CategoryRequest>) -> laravel::Result<Redirect> {
-    categories::update(category, form.into()).await?;
+    categories::updateCategory(category, form.into()).await?;
 
     toast::success("Category updated.")?;
 
@@ -53,7 +53,7 @@ pub async fn update(category: Category, Valid(form): Valid<CategoryRequest>) -> 
 }
 
 pub async fn destroy(category: Category) -> laravel::Result<Redirect> {
-    categories::delete(category).await?;
+    categories::deleteCategory(category).await?;
 
     toast::success("Category deleted.")?;
 

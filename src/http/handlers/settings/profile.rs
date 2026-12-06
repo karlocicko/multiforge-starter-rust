@@ -27,10 +27,10 @@ pub async fn update(
     Authenticated(mut user): Authenticated<User>,
     Valid(form): Valid<UpdateProfile>,
 ) -> laravel::Result<Redirect> {
-    let email_changed = form.email != user.email;
+    let emailChanged = form.email != user.email;
     let mut changes = user.update().name(&form.name).email(&form.email);
 
-    if email_changed {
+    if emailChanged {
         changes = changes.email_verified_at(None::<Timestamp>);
     }
 

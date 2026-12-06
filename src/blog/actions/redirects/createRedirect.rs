@@ -2,7 +2,7 @@ use laravel::model::create;
 
 use crate::blog::{Redirect, RedirectData};
 
-pub async fn create(data: RedirectData) -> laravel::Result<Redirect> {
+pub async fn createRedirect(data: RedirectData) -> laravel::Result<Redirect> {
     create!(Redirect {
         from_path: data.from_path,
         to_path: data.to_path,

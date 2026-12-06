@@ -1,9 +1,9 @@
-mod create;
-mod delete;
-mod sync_slug;
-mod update;
+mod createRedirect;
+mod deleteRedirect;
+mod syncSlugRedirect;
+mod updateRedirect;
 
-pub use create::create;
-pub use delete::delete;
-pub use sync_slug::sync_slug;
-pub use update::update;
+pub use createRedirect::createRedirect;
+pub use deleteRedirect::deleteRedirect;
+pub use syncSlugRedirect::syncSlugRedirect;
+pub use updateRedirect::updateRedirect;

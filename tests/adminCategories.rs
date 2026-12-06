@@ -4,14 +4,14 @@ use app::http::handlers::admin::categories;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn guests_cannot_see_categories(app: Application) -> laravel::Result<()> {
+async fn guestsCannotSeeCategories(app: Application) -> laravel::Result<()> {
     app.get("/admin/categories").await.assert_redirect_to("/login");
 
     Ok(())
 }
 
 #[laravel::test]
-async fn the_index_lists_and_searches_categories_with_post_counts(app: Application) -> laravel::Result<()> {
+async fn theIndexListsAndSearchesCategoriesWithPostCounts(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let news = Category::factory().state(|c, _| c.name("News")).create().await?;
     Category::factory().state(|c, _| c.name("Guides")).create().await?;
@@ -31,7 +31,7 @@ async fn the_index_lists_and_searches_categories_with_post_counts(app: Applicati
 }
 
 #[laravel::test]
-async fn storing_generates_a_unique_slug_from_the_name(app: Application) -> laravel::Result<()> {
+async fn storingGeneratesAUniqueSlugFromTheName(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     Category::factory()
         .state(|c, _| c.slug("product-news"))
@@ -56,7 +56,7 @@ async fn storing_generates_a_unique_slug_from_the_name(app: Application) -> lara
 }
 
 #[laravel::test]
-async fn the_slug_must_be_unique_except_for_the_edited_category(app: Application) -> laravel::Result<()> {
+async fn theSlugMustBeUniqueExceptForTheEditedCategory(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let taken = Category::factory().state(|c, _| c.slug("taken")).create().await?;
     let category = Category::factory().state(|c, _| c.slug("mine")).create().await?;
@@ -82,7 +82,7 @@ async fn the_slug_must_be_unique_except_for_the_edited_category(app: Application
 }
 
 #[laravel::test]
-async fn deleting_a_category_keeps_its_posts(app: Application) -> laravel::Result<()> {
+async fn deletingACategoryKeepsItsPosts(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let category = Category::factory().create().await?;
     let post = Post::factory().for_(Post::category, &category).create().await?;

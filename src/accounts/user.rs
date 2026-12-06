@@ -33,7 +33,7 @@ pub struct User {
 
 impl User {
     /// The author's public profile, such as `/blog/authors/jane-doe`.
-    pub fn public_path(&self) -> String {
+    pub fn publicPath(&self) -> String {
         match &self.slug {
             Some(slug) => format!("/blog/authors/{slug}"),
             None => format!("/blog/authors/{}", self.id),
@@ -41,7 +41,7 @@ impl User {
     }
 
     /// The author's profile links, for `sameAs` in structured data.
-    pub fn same_as_urls(&self) -> Vec<&str> {
+    pub fn sameAsUrls(&self) -> Vec<&str> {
         [&self.website_url, &self.linkedin_url, &self.x_url]
             .into_iter()
             .filter_map(|url| url.as_deref())
@@ -49,7 +49,7 @@ impl User {
     }
 
     /// A slug derived from `source` that no other user has, falling back to `author`...
-    pub async fn unique_slug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
+    pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
         let base = match source.ascii().slug() {
             slug if slug.is_empty() => "author".to_owned(),
             slug => slug,

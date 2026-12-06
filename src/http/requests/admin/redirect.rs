@@ -3,7 +3,7 @@ use laravel::validation::{Rule, Rules, ValidatesRequest};
 
 use crate::blog::{Redirect, RedirectData, RedirectStatus};
 
-/// The create and edit redirect form. `normalize_redirect_paths` cleans both paths first.
+/// The create and edit redirect form. `normalizeRedirectPaths` cleans both paths first.
 #[laravel::input]
 pub struct RedirectRequest {
     #[validate(required, max_length(2048))]

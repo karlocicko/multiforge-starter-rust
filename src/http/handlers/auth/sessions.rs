@@ -24,7 +24,7 @@ pub struct Login {
 pub async fn create() -> laravel::Result<Page> {
     Ok(inertia::render(
         "auth/Login",
-        props! { canResetPassword => true, canRegister => registration::is_open().await? },
+        props! { canResetPassword => true, canRegister => registration::isOpen().await? },
     ))
 }
 

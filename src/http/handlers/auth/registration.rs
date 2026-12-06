@@ -19,7 +19,7 @@ pub struct Register {
 }
 
 pub async fn create() -> laravel::Result<Page> {
-    if !registration::is_open().await? {
+    if !registration::isOpen().await? {
         laravel::abort!(404);
     }
 
@@ -27,7 +27,7 @@ pub async fn create() -> laravel::Result<Page> {
 }
 
 pub async fn store(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel::Result<Redirect> {
-    let user = registration::register_admin(&form.name, &form.email, &form.password).await?;
+    let user = registration::registerAdmin(&form.name, &form.email, &form.password).await?;
 
     auth.login(&user).await?;
 

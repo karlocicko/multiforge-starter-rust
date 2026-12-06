@@ -64,7 +64,7 @@ impl SiteSettings {
                 }
             }
 
-            Ok(Self::from_values(values))
+            Ok(Self::fromValues(values))
         })
         .await
     }
@@ -85,7 +85,7 @@ impl SiteSettings {
     }
 
     /// Merges stored values over the defaults, ignoring values of the wrong shape.
-    fn from_values(values: Map<String, Value>) -> Self {
+    fn fromValues(values: Map<String, Value>) -> Self {
         let Value::Object(mut merged) = json!(Self::default()) else {
             unreachable!("settings serialize to an object");
         };
@@ -104,7 +104,7 @@ impl SiteSettings {
     }
 
     /// The configured name, falling back to Multiforge for blank or stock "Laravel" names.
-    pub fn site_name(&self) -> &str {
+    pub fn siteName(&self) -> &str {
         match self.site_name.trim() {
             "" => DEFAULT_SITE_NAME,
             name if name.eq_ignore_ascii_case("laravel") => DEFAULT_SITE_NAME,
@@ -112,40 +112,40 @@ impl SiteSettings {
         }
     }
 
-    pub fn site_description(&self) -> &str {
+    pub fn siteDescription(&self) -> &str {
         match self.site_description.trim() {
             "" => DEFAULT_SITE_DESCRIPTION,
             description => description,
         }
     }
 
-    pub fn publisher_name(&self) -> &str {
+    pub fn publisherName(&self) -> &str {
         self.publisher_name
             .as_deref()
             .map(str::trim)
             .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| self.site_name())
+            .unwrap_or_else(|| self.siteName())
     }
 
-    pub fn posts_per_page(&self) -> u64 {
+    pub fn postsPerPage(&self) -> u64 {
         self.posts_per_page.max(1)
     }
 
-    pub async fn default_og_image(&self) -> laravel::Result<Option<Media>> {
-        find_media(self.default_og_image_id).await
+    pub async fn defaultOgImage(&self) -> laravel::Result<Option<Media>> {
+        findMedia(self.default_og_image_id).await
     }
 
     pub async fn logo(&self) -> laravel::Result<Option<Media>> {
-        find_media(self.logo_media_id).await
+        findMedia(self.logo_media_id).await
     }
 
     /// Whether a media item is the logo or default social image.
-    pub fn uses_media(&self, media: &Media) -> bool {
+    pub fn usesMedia(&self, media: &Media) -> bool {
         self.logo_media_id == Some(media.id) || self.default_og_image_id == Some(media.id)
     }
 }
 
-async fn find_media(id: Option<u64>) -> laravel::Result<Option<Media>> {
+async fn findMedia(id: Option<u64>) -> laravel::Result<Option<Media>> {
     match id {
         Some(id) => Media::query().filter(Media::id.eq(id)).first().await,
         None => Ok(None),
@@ -159,27 +159,27 @@ mod tests {
     use super::SiteSettings;
 
     #[test]
-    fn stored_values_override_defaults_and_bad_values_are_ignored() {
+    fn storedValuesOverrideDefaultsAndBadValuesAreIgnored() {
         let mut values = Map::new();
         values.insert("site_name".into(), json!("My blog"));
         values.insert("posts_per_page".into(), json!("lots"));
         values.insert("unknown".into(), json!(true));
 
-        let settings = SiteSettings::from_values(values);
+        let settings = SiteSettings::fromValues(values);
 
-        assert_eq!(settings.site_name(), "My blog");
-        assert_eq!(settings.posts_per_page(), 10);
-        assert_eq!(settings.site_description(), "A clean blog powered by Multiforge.");
+        assert_eq!(settings.siteName(), "My blog");
+        assert_eq!(settings.postsPerPage(), 10);
+        assert_eq!(settings.siteDescription(), "A clean blog powered by Multiforge.");
     }
 
     #[test]
-    fn stock_laravel_name_falls_back_to_multiforge() {
+    fn stockLaravelNameFallsBackToMultiforge() {
         let settings = SiteSettings {
             site_name: " laravel ".into(),
             ..SiteSettings::default()
         };
 
-        assert_eq!(settings.site_name(), "Multiforge");
-        assert_eq!(settings.publisher_name(), "Multiforge");
+        assert_eq!(settings.siteName(), "Multiforge");
+        assert_eq!(settings.publisherName(), "Multiforge");
     }
 }

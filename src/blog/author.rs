@@ -22,9 +22,9 @@ pub struct AuthorPolicy;
 impl AuthorPolicy {
     /// Authors can't delete themselves, or anyone whose posts would go with them.
     pub async fn delete(user: &User, author: &User) -> laravel::Result<Access> {
-        let has_posts = Post::query().filter(Post::user_id.eq(author.id)).exists().await?;
+        let hasPosts = Post::query().filter(Post::user_id.eq(author.id)).exists().await?;
 
-        Ok(match Self::can_delete(user, author, u64::from(has_posts)) {
+        Ok(match Self::canDelete(user, author, u64::from(hasPosts)) {
             true => Access::allow(),
             false => Access::deny("Authors with posts, and your own account, can't be deleted."),
         })
@@ -33,7 +33,7 @@ impl AuthorPolicy {
 
 impl AuthorPolicy {
     /// The delete rule for a list where post counts are already loaded.
-    pub fn can_delete(user: &User, author: &User, posts_count: u64) -> bool {
-        user.id != author.id && posts_count == 0
+    pub fn canDelete(user: &User, author: &User, postsCount: u64) -> bool {
+        user.id != author.id && postsCount == 0
     }
 }

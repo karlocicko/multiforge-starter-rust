@@ -1,6 +1,6 @@
-mod handle_inertia_requests;
-pub mod handle_redirects;
-pub mod normalize_input;
-pub mod password_confirmation;
+mod handleInertiaRequests;
+pub mod handleRedirects;
+pub mod normalizeInput;
+pub mod passwordConfirmation;
 
-pub use handle_inertia_requests::HandleInertiaRequests;
+pub use handleInertiaRequests::HandleInertiaRequests;

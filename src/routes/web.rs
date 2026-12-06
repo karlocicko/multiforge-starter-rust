@@ -4,12 +4,12 @@ use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::auth::{
-    email_verification, password_confirmation, password_resets, registration, sessions, verification_notifications,
+    emailVerification, passwordConfirmation, passwordResets, registration, sessions, verificationNotifications,
 };
 use crate::http::handlers::settings::{profile, security};
 use crate::http::handlers::{admin, welcome};
-use crate::http::middleware::normalize_input::{normalize_redirect_paths, slugify_slug};
-use crate::http::middleware::password_confirmation::require_password;
+use crate::http::middleware::normalizeInput::{normalizeRedirectPaths, slugifySlug};
+use crate::http::middleware::passwordConfirmation::requirePassword;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show).with_head(Head::new().title("Home"));
@@ -24,35 +24,35 @@ pub fn routes(route: &mut Router) {
             .with_head(Head::new().title("Register"));
         route.post("/register", registration::store);
         route
-            .get("/forgot-password", password_resets::create)
+            .get("/forgot-password", passwordResets::create)
             .with_head(Head::new().title("Forgot password"));
         route
-            .post("/forgot-password", password_resets::store)
+            .post("/forgot-password", passwordResets::store)
             .middleware(Throttle::per_minute(6));
         route
-            .get("/reset-password/{token}", password_resets::edit)
+            .get("/reset-password/{token}", passwordResets::edit)
             .with_head(Head::new().title("Reset password"));
-        route.post("/reset-password", password_resets::update);
+        route.post("/reset-password", passwordResets::update);
     });
 
     route.middleware(Authenticate).group(|route| {
         route.post("/logout", sessions::destroy);
 
         route
-            .get("/email/verify", email_verification::show)
+            .get("/email/verify", emailVerification::show)
             .with_head(Head::new().title("Email verification"));
         route
-            .get("/email/verify/{id}/{hash}", email_verification::update)
+            .get("/email/verify/{id}/{hash}", emailVerification::update)
             .middleware(Throttle::per_minute(6).bucket("verification-verify"));
         route
-            .post("/email/verification-notification", verification_notifications::store)
+            .post("/email/verification-notification", verificationNotifications::store)
             .middleware(Throttle::per_minute(6).bucket("verification-resend"));
 
         route
-            .get("/user/confirm-password", password_confirmation::show)
+            .get("/user/confirm-password", passwordConfirmation::show)
             .with_head(Head::new().title("Confirm password"));
         route
-            .post("/user/confirm-password", password_confirmation::store)
+            .post("/user/confirm-password", passwordConfirmation::store)
             .middleware(Throttle::per_minute(6).bucket("password-confirmation"));
 
         route.redirect("/settings", "/settings/profile");
@@ -65,7 +65,7 @@ pub fn routes(route: &mut Router) {
     route.middleware((Authenticate, RequireVerifiedEmail)).group(|route| {
         route
             .get("/settings/security", security::edit)
-            .middleware(require_password)
+            .middleware(requirePassword)
             .with_head(Head::new().title("Security settings"));
         route
             .put("/settings/password", security::update)
@@ -95,22 +95,22 @@ pub fn routes(route: &mut Router) {
                     .with_head(Head::new().title("Redirects"));
                 route
                     .post("/redirects", admin::redirects::store)
-                    .middleware(normalize_redirect_paths);
+                    .middleware(normalizeRedirectPaths);
                 route
                     .get("/redirects/{redirect}/edit", admin::redirects::edit)
                     .with_head(Head::new().title("Edit redirect"));
                 route
                     .put("/redirects/{redirect}", admin::redirects::update)
-                    .middleware(normalize_redirect_paths);
+                    .middleware(normalizeRedirectPaths);
                 route.delete("/redirects/{redirect}", admin::redirects::destroy);
 
                 route
                     .get("/authors", admin::authors::index)
                     .with_head(Head::new().title("Authors"));
-                route.post("/authors", admin::authors::store).middleware(slugify_slug);
+                route.post("/authors", admin::authors::store).middleware(slugifySlug);
                 route
                     .put("/authors/{user}", admin::authors::update)
-                    .middleware(slugify_slug);
+                    .middleware(slugifySlug);
                 route.delete("/authors/{user}", admin::authors::destroy);
             });
     });

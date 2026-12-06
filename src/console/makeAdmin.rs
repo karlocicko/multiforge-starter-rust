@@ -16,7 +16,7 @@ struct NewAdmin {
 
 /// Create a verified admin user for the blog CMS.
 #[command("make:admin")]
-pub async fn make_admin(
+pub async fn makeAdmin(
     /// The admin's email address.
     email: String,
     /// The admin's name.
@@ -40,7 +40,7 @@ pub async fn make_admin(
     admin.validate().await?;
 
     create!(User {
-        slug: Some(User::unique_slug(&admin.name, None).await?),
+        slug: Some(User::uniqueSlug(&admin.name, None).await?),
         name: &admin.name,
         email: &admin.email,
         password: &admin.password,

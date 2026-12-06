@@ -1,7 +1,7 @@
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn the_api_reports_laravels_version(app: Application) {
+async fn theApiReportsLaravelsVersion(app: Application) {
     app.get("/api/version")
         .await
         .assert_ok()

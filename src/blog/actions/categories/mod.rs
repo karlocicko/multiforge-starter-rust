@@ -1,7 +1,7 @@
-mod create;
-mod delete;
-mod update;
+mod createCategory;
+mod deleteCategory;
+mod updateCategory;
 
-pub use create::create;
-pub use delete::delete;
-pub use update::update;
+pub use createCategory::createCategory;
+pub use deleteCategory::deleteCategory;
+pub use updateCategory::updateCategory;

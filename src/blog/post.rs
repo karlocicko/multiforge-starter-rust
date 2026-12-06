@@ -35,7 +35,7 @@ impl PostStatus {
     }
 
     /// Published and scheduled posts go live once `published_at` passes.
-    pub fn is_public(self) -> bool {
+    pub fn isPublic(self) -> bool {
         matches!(self, PostStatus::Published | PostStatus::Scheduled)
     }
 }
@@ -76,29 +76,29 @@ pub struct Post {
 
 impl Post {
     /// Posts readers may see: published or scheduled with a past `published_at`.
-    pub fn publicly_visible() -> Condition {
+    pub fn publiclyVisible() -> Condition {
         Post::status.is_in([PostStatus::Published, PostStatus::Scheduled])
             & Post::published_at.is_not_null()
             & Post::published_at.le(laravel::now())
     }
 
-    pub fn is_publicly_visible(&self) -> bool {
-        self.status.is_public()
+    pub fn isPubliclyVisible(&self) -> bool {
+        self.status.isPublic()
             && self
                 .published_at
-                .is_some_and(|published_at| published_at <= laravel::now().into())
+                .is_some_and(|publishedAt| publishedAt <= laravel::now().into())
     }
 
     /// Public posts keep their URL unless the editor changes the slug explicitly.
-    pub fn is_slug_locked(&self) -> bool {
-        self.status.is_public()
+    pub fn isSlugLocked(&self) -> bool {
+        self.status.isPublic()
     }
 
-    pub fn public_path(&self) -> String {
+    pub fn publicPath(&self) -> String {
         format!("/blog/{}", self.slug)
     }
 
-    pub fn empty_document() -> Value {
+    pub fn emptyDocument() -> Value {
         json!({ "type": "doc", "content": [] })
     }
 }

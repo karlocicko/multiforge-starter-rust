@@ -11,14 +11,14 @@ async fn find(from_path: &str) -> laravel::Result<Option<Redirect>> {
 }
 
 #[laravel::test]
-async fn guests_cannot_see_redirects(app: Application) -> laravel::Result<()> {
+async fn guestsCannotSeeRedirects(app: Application) -> laravel::Result<()> {
     app.get("/admin/redirects").await.assert_redirect_to("/login");
 
     Ok(())
 }
 
 #[laravel::test]
-async fn the_index_searches_both_paths_including_the_string_zero(app: Application) -> laravel::Result<()> {
+async fn theIndexSearchesBothPathsIncludingTheStringZero(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let matching = Redirect::factory()
         .state(|r, _| r.from_path("/legacy-0").to_path("/new"))
@@ -42,7 +42,7 @@ async fn the_index_searches_both_paths_including_the_string_zero(app: Applicatio
 }
 
 #[laravel::test]
-async fn creating_stores_normalized_paths_and_defaults_to_301(app: Application) -> laravel::Result<()> {
+async fn creatingStoresNormalizedPathsAndDefaultsTo301(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/admin/redirects")
@@ -71,7 +71,7 @@ async fn creating_stores_normalized_paths_and_defaults_to_301(app: Application) 
 }
 
 #[laravel::test]
-async fn normalized_paths_are_checked_for_duplicates_and_self_redirects(app: Application) -> laravel::Result<()> {
+async fn normalizedPathsAreCheckedForDuplicatesAndSelfRedirects(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     Redirect::factory()
         .state(|r, _| r.from_path("/old").to_path("/new"))
@@ -103,7 +103,7 @@ async fn normalized_paths_are_checked_for_duplicates_and_self_redirects(app: App
 }
 
 #[laravel::test]
-async fn editing_keeps_its_own_path_unique(app: Application) -> laravel::Result<()> {
+async fn editingKeepsItsOwnPathUnique(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let redirect = Redirect::factory()
         .state(|r, _| r.from_path("/mine").to_path("/a"))
@@ -138,7 +138,7 @@ async fn editing_keeps_its_own_path_unique(app: Application) -> laravel::Result<
 }
 
 #[laravel::test]
-async fn configured_redirects_apply_to_unknown_paths(app: Application) -> laravel::Result<()> {
+async fn configuredRedirectsApplyToUnknownPaths(app: Application) -> laravel::Result<()> {
     Redirect::factory()
         .state(|r, _| r.from_path("/legacy-landing").to_path("/blog"))
         .create()
@@ -153,7 +153,7 @@ async fn configured_redirects_apply_to_unknown_paths(app: Application) -> larave
 }
 
 #[laravel::test]
-async fn configured_redirects_win_over_existing_routes(app: Application) -> laravel::Result<()> {
+async fn configuredRedirectsWinOverExistingRoutes(app: Application) -> laravel::Result<()> {
     Redirect::factory()
         .state(|r, _| r.from_path("/login").to_path("/elsewhere").status_code(302_i16))
         .create()
@@ -168,7 +168,7 @@ async fn configured_redirects_win_over_existing_routes(app: Application) -> lara
 }
 
 #[laravel::test]
-async fn the_health_check_is_never_redirected(app: Application) -> laravel::Result<()> {
+async fn theHealthCheckIsNeverRedirected(app: Application) -> laravel::Result<()> {
     Redirect::factory()
         .state(|r, _| r.from_path("/up").to_path("/blog"))
         .create()

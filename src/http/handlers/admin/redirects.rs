@@ -5,7 +5,7 @@ use crate::blog;
 use crate::blog::actions::redirects;
 use crate::http::requests::admin::RedirectRequest;
 use crate::http::toast;
-use crate::http::view_models::admin::{RedirectEditPage, RedirectIndexPage, RedirectRow, SearchFilters};
+use crate::http::viewModels::admin::{RedirectEditPage, RedirectIndexPage, RedirectRow, SearchFilters};
 
 pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page> {
     let redirects = blog::Redirect::query()
@@ -28,7 +28,7 @@ pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page
 }
 
 pub async fn store(Valid(form): Valid<RedirectRequest>) -> laravel::Result<Redirect> {
-    redirects::create(form.into()).await?;
+    redirects::createRedirect(form.into()).await?;
 
     toast::success("Redirect created.")?;
 
@@ -45,7 +45,7 @@ pub async fn edit(redirect: blog::Redirect) -> Page {
 }
 
 pub async fn update(redirect: blog::Redirect, Valid(form): Valid<RedirectRequest>) -> laravel::Result<Redirect> {
-    redirects::update(redirect, form.into()).await?;
+    redirects::updateRedirect(redirect, form.into()).await?;
 
     toast::success("Redirect updated.")?;
 
@@ -53,7 +53,7 @@ pub async fn update(redirect: blog::Redirect, Valid(form): Valid<RedirectRequest
 }
 
 pub async fn destroy(redirect: blog::Redirect) -> laravel::Result<Redirect> {
-    redirects::delete(redirect).await?;
+    redirects::deleteRedirect(redirect).await?;
 
     toast::success("Redirect deleted.")?;
 

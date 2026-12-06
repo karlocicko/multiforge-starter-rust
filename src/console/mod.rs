@@ -1,4 +1,4 @@
-mod make_admin;
+mod makeAdmin;
 
 use laravel::schedule::{self, Schedule};
 

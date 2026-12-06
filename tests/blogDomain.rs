@@ -3,11 +3,11 @@ use app::site::SiteSettings;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn only_live_published_and_scheduled_posts_are_public(_app: Application) -> laravel::Result<()> {
+async fn onlyLivePublishedAndScheduledPostsArePublic(_app: Application) -> laravel::Result<()> {
     let published = Post::factory().published().create().await?;
     let scheduled = Post::factory().scheduled().create().await?;
     let draft = Post::factory().create().await?;
-    let past_scheduled = Post::factory()
+    let pastScheduled = Post::factory()
         .state(|post, _| {
             post.status(PostStatus::Scheduled)
                 .published_at(laravel::now() - 1.minute())
@@ -16,7 +16,7 @@ async fn only_live_published_and_scheduled_posts_are_public(_app: Application) -
         .await?;
 
     let visible: Vec<u64> = Post::query()
-        .filter(Post::publicly_visible())
+        .filter(Post::publiclyVisible())
         .order_by(Post::id.asc())
         .get()
         .await?
@@ -24,17 +24,17 @@ async fn only_live_published_and_scheduled_posts_are_public(_app: Application) -
         .map(|post| post.id)
         .collect();
 
-    assert_eq!(visible, vec![published.id, past_scheduled.id]);
-    assert!(published.is_publicly_visible());
-    assert!(!scheduled.is_publicly_visible());
-    assert!(!draft.is_publicly_visible());
+    assert_eq!(visible, vec![published.id, pastScheduled.id]);
+    assert!(published.isPubliclyVisible());
+    assert!(!scheduled.isPubliclyVisible());
+    assert!(!draft.isPubliclyVisible());
     assert_eq!(draft.status, PostStatus::Draft);
 
     Ok(())
 }
 
 #[laravel::test]
-async fn posts_load_their_author_category_and_images(_app: Application) -> laravel::Result<()> {
+async fn postsLoadTheirAuthorCategoryAndImages(_app: Application) -> laravel::Result<()> {
     let category = Category::factory().create().await?;
     let image = Media::factory().create().await?;
     let post = Post::factory()
@@ -57,7 +57,7 @@ async fn posts_load_their_author_category_and_images(_app: Application) -> larav
 }
 
 #[laravel::test]
-async fn media_variant_urls_sit_next_to_the_original(_app: Application) -> laravel::Result<()> {
+async fn mediaVariantUrlsSitNextToTheOriginal(_app: Application) -> laravel::Result<()> {
     let media = Media::factory()
         .state(|media, _| media.path("media/abc/original.webp"))
         .create()
@@ -73,7 +73,7 @@ async fn media_variant_urls_sit_next_to_the_original(_app: Application) -> larav
 }
 
 #[laravel::test]
-async fn settings_round_trip_through_the_database(_app: Application) -> laravel::Result<()> {
+async fn settingsRoundTripThroughTheDatabase(_app: Application) -> laravel::Result<()> {
     assert_eq!(SiteSettings::load().await?, SiteSettings::default());
 
     let mut settings = SiteSettings::load().await?;
@@ -85,7 +85,7 @@ async fn settings_round_trip_through_the_database(_app: Application) -> laravel:
     let reloaded = SiteSettings::load().await?;
 
     assert_eq!(reloaded, settings);
-    assert_eq!(reloaded.publisher_name(), "Forge Notes");
+    assert_eq!(reloaded.publisherName(), "Forge Notes");
 
     Ok(())
 }

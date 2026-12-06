@@ -1,10 +1,10 @@
 use app::accounts::User;
-use app::http::handlers::auth::password_confirmation;
+use app::http::handlers::auth::passwordConfirmation;
 use app::http::handlers::settings::profile;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
-async fn the_profile_page_is_displayed(app: Application) -> laravel::Result<()> {
+async fn theProfilePageIsDisplayed(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.get("/settings/profile")
@@ -18,7 +18,7 @@ async fn the_profile_page_is_displayed(app: Application) -> laravel::Result<()> 
 }
 
 #[laravel::test]
-async fn changing_the_email_clears_its_verification(app: Application) -> laravel::Result<()> {
+async fn changingTheEmailClearsItsVerification(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.patch("/settings/profile")
@@ -38,7 +38,7 @@ async fn changing_the_email_clears_its_verification(app: Application) -> laravel
 }
 
 #[laravel::test]
-async fn keeping_the_email_keeps_its_verification(app: Application) -> laravel::Result<()> {
+async fn keepingTheEmailKeepsItsVerification(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.patch("/settings/profile")
@@ -53,7 +53,7 @@ async fn keeping_the_email_keeps_its_verification(app: Application) -> laravel::
 }
 
 #[laravel::test]
-async fn the_email_must_not_belong_to_another_user(app: Application) -> laravel::Result<()> {
+async fn theEmailMustNotBelongToAnotherUser(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let other = User::factory().create().await?;
 
@@ -68,7 +68,7 @@ async fn the_email_must_not_belong_to_another_user(app: Application) -> laravel:
 }
 
 #[laravel::test]
-async fn accounts_can_not_be_deleted(app: Application) -> laravel::Result<()> {
+async fn accountsCanNotBeDeleted(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.delete("/settings/profile")
@@ -83,13 +83,13 @@ async fn accounts_can_not_be_deleted(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn the_security_page_requires_a_recent_password_confirmation(app: Application) -> laravel::Result<()> {
+async fn theSecurityPageRequiresARecentPasswordConfirmation(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.get("/settings/security")
         .acting_as(&user)
         .await
-        .assert_redirect_to(route!(password_confirmation::show)?);
+        .assert_redirect_to(route!(passwordConfirmation::show)?);
 
     let confirmed = app
         .post("/user/confirm-password")
@@ -111,7 +111,7 @@ async fn the_security_page_requires_a_recent_password_confirmation(app: Applicat
 }
 
 #[laravel::test]
-async fn a_wrong_password_does_not_confirm(app: Application) -> laravel::Result<()> {
+async fn aWrongPasswordDoesNotConfirm(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.post("/user/confirm-password")
@@ -125,7 +125,7 @@ async fn a_wrong_password_does_not_confirm(app: Application) -> laravel::Result<
 }
 
 #[laravel::test]
-async fn the_password_can_be_updated(app: Application) -> laravel::Result<()> {
+async fn thePasswordCanBeUpdated(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.put("/settings/password")
@@ -150,7 +150,7 @@ async fn the_password_can_be_updated(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn the_current_password_must_be_correct_to_update_it(app: Application) -> laravel::Result<()> {
+async fn theCurrentPasswordMustBeCorrectToUpdateIt(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.put("/settings/password")

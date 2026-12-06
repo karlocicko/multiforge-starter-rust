@@ -7,12 +7,12 @@ use crate::blog;
 ///
 /// Runs before routing, so a redirect also wins over a route that still matches the old path.
 #[middleware]
-pub async fn handle_redirects(request: Request, next: Next) -> laravel::Result<Response> {
+pub async fn handleRedirects(request: Request, next: Next) -> laravel::Result<Response> {
     if ![Method::GET, Method::HEAD].contains(request.method()) {
         return Ok(next.run(request).await);
     }
 
-    match blog::Redirect::for_path(request.uri().path()).await? {
+    match blog::Redirect::forPath(request.uri().path()).await? {
         Some(redirect) => Ok(Redirect::to(&redirect.to_path)
             .status(redirect.status_code as u16)
             .into_response()),

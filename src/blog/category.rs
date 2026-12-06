@@ -21,7 +21,7 @@ pub struct Category {
 
 impl Category {
     /// A slug derived from `source` that no other category has, falling back to `category`.
-    pub async fn unique_slug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
+    pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
         let base = match source.ascii().slug() {
             slug if slug.is_empty() => "category".to_owned(),
             slug => slug,
@@ -46,7 +46,7 @@ impl Category {
         }
     }
 
-    pub fn public_path(&self) -> String {
+    pub fn publicPath(&self) -> String {
         format!("/blog/category/{}", self.slug)
     }
 }

@@ -54,7 +54,7 @@ impl Media {
     }
 
     /// The storage path of a variant such as `card`, or of the original.
-    pub fn variant_path(&self, variant: Option<&str>) -> String {
+    pub fn variantPath(&self, variant: Option<&str>) -> String {
         match variant {
             None | Some("original") => self.path.clone(),
             Some(variant) => {
@@ -72,7 +72,7 @@ impl Media {
     }
 
     pub async fn url(&self, variant: Option<&str>) -> laravel::Result<String> {
-        storage::disk(&self.disk)?.url(&self.variant_path(variant)).await
+        storage::disk(&self.disk)?.url(&self.variantPath(variant)).await
     }
 
     pub async fn resource(&self) -> laravel::Result<MediaResource> {
