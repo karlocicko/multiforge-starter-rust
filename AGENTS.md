@@ -1,6 +1,6 @@
-# Laravel for Rust Application
+# Multiforge (Laravel for Rust)
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+Multiforge is a site with pages plus a blog CMS, built with Laravel for Rust, Inertia v3, React 19, TypeScript, Tailwind 4, and Cloudflare's Kumo UI. It uses pnpm and PostgreSQL. Read the `multiforge-conventions` skill before changing code.
 
 ## Project Layout
 
@@ -8,12 +8,12 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
+- `src/accounts/`, `src/blog/`, `src/site/` — Domain modules: models, policies, factories, and actions grouped by domain (see `multiforge-conventions`).
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
 - `src/events/` & `src/listeners/` — Application events and listeners.
 - `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
+- `resources/js/pages/` — Inertia React page components (Kumo UI); `resources/js/routes.ts` lists every frontend URL.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -46,3 +46,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
 - `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+- `multiforge-conventions` — This project's domain modules, page and props conventions, Kumo usage, and routes.
+- `kumo-design` — Cloudflare's design rules for Kumo interfaces (text sizes, spacing, borders, dialogs).

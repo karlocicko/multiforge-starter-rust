@@ -1,0 +1,57 @@
+---
+name: multiforge-conventions
+description: Project conventions for the Multiforge starter (Laravel for Rust, Inertia v3, React 19, Kumo UI, pnpm). Use before adding or changing any domain module, handler, route, Inertia page, layout, or component, and when reviewing code in this repository.
+---
+
+# Multiforge Conventions
+
+Multiforge is a site with normal pages plus a blog CMS. It ports the PHP `multiforge-blog-starter` to Laravel for Rust, with the UI rebuilt in Cloudflare's Kumo. Follow the framework skills (`writing-laravel-rust-apps`, `inertia-frontend`, …) and `kumo-design` first; this skill adds the decisions specific to this project.
+
+## Domain modules (pragmatic DDD)
+
+Code is grouped by domain, not by kind. Each domain module owns its models, policies, factories, enums, actions, and events:
+
+| Module | Owns |
+| --- | --- |
+| `src/accounts/` | `User` (model, factory), first-admin `registration` |
+| `src/blog/` | posts, categories, authors, media, redirects, SEO, blog cache |
+| `src/site/` | site settings and branding |
+
+- A model, its enums, its policy, and its factory share one file (`src/blog/post.rs`), ordered model → policy → factory.
+- Multi-step write operations are plain `async fn`s in the domain (`blog::posts::upsert(...)`), never wrapper structs.
+- No repository traits, service interfaces, or "infrastructure" layers: query models directly. The framework skill forbids speculative abstractions, and typed models already isolate SQL.
+- `src/http/` is the thin HTTP layer: handlers grouped by area (`auth/`, `settings/`, `admin/`, `blog/`), middleware, and `toast`. Handlers parse input, authorize, call the domain, and render or redirect.
+- Register new domain modules in `src/lib.rs` as `pub mod` so tests can import them.
+
+## Handlers and pages
+
+- Handlers use the resource verbs (`index`, `create`, `store`, `show`, `edit`, `update`, `destroy`). An action that doesn't fit becomes its own handler module (`post_previews::show`).
+- Inertia page names are `area/Page`: `auth/Login`, `settings/Profile`, `admin/posts/Index`, `blog/Show`. Top-level pages are `Welcome` and `Error`.
+- A page that receives domain data gets a typed props struct in its handler file (`#[derive(Serialize)] struct PostIndexPage { … }`), and the `.tsx` page declares a matching `type Props` with the same field names. A page with one or two flags may use `props! { … }`.
+- Send only what the page needs; never serialize a whole model when the page needs three fields.
+- Static page titles go on the route with `.with_head(Head::new().title(..))`; per-record titles use `head::merge` in the handler. Don't use Inertia's `<Head>` for titles.
+- After a successful write, call `toast::success("…")` (or `toast::error`) before redirecting. The frontend shows it as a Kumo toast.
+
+## Frontend
+
+- Use Kumo components for everything (`@cloudflare/kumo`), and `@phosphor-icons/react` for icons. Before writing UI, check `pnpm exec kumo doc <Component>` or `node_modules/@cloudflare/kumo/ai/USAGE.md`.
+- Never use raw Tailwind colors or `dark:` variants; use Kumo tokens (`bg-kumo-canvas`, `text-kumo-subtle`, `border-kumo-line`, …). Dark mode is `data-mode="dark"` on `<html>`, set by `hooks/use-appearance.ts`.
+- Kumo links navigate with Inertia automatically through `LinkProvider` (`components/inertia-link.tsx`), so pass `href` to Kumo `Link`, `LinkButton`, `Sidebar.MenuButton`, and `Breadcrumbs.Link`.
+- Every URL comes from `resources/js/routes.ts`. Add new routes there when you add them to `src/routes/web.rs`; never hardcode a path in a component.
+- Forms use Inertia's `<Form>` with Kumo inputs and `error={errors.field}` (Kumo styles the error state itself).
+- Layouts are chosen by page name in `app.tsx`: `auth/*` → `AuthLayout`, `settings/*` → `AppLayout` + `SettingsLayout`, `Welcome` and `blog/*` → `SiteLayout`, everything else → `AppLayout`. Pages pass layout props with `Page.layout = { title, description }` or `{ breadcrumbs }`.
+- Reusable composition lives in `resources/js/components/` (grouped by area, like `components/admin/`); page-only types stay in the page file.
+
+## Testing
+
+- Every behavior change gets a `#[laravel::test]` feature test in `tests/<area>.rs` (`tests/auth.rs`, `tests/settings.rs`, `tests/admin_posts.rs`, …).
+- Assert pages with `assert_inertia().component(..)` and props, redirects with `route!(..)`, and side effects with fakes (`mail::fake`, `storage::fake`).
+
+## Commands
+
+```sh
+cargo fmt && cargo clippy --all-targets -- -D warnings && cargo test
+pnpm run types:check && pnpm run check && pnpm run build
+pnpm run dev            # server, queue worker, and Vite
+laravel migrate         # needs PostgreSQL (DATABASE_URL in .env)
+```

@@ -1,3 +1,5 @@
+@source '../../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}';
+@import '@cloudflare/kumo/styles/tailwind';
 @import 'tailwindcss';
 
 @source '../js';
@@ -10,5 +12,21 @@
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+html {
+    color-scheme: light;
+}
+
+html[data-mode='dark'] {
+    color-scheme: dark;
+}
+
+body {
+    background-color: var(--color-kumo-canvas);
+    color: var(--text-color-kumo-default);
+}
+
+#app {
+    isolation: isolate;
 }

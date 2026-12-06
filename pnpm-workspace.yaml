@@ -1,6 +1,6 @@
 overrides:
     vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
 
-allowBuilds:
-    '@vgpu/adapter-node': false
-    webgpu: false
+# Lets resources/js/types/global.d.ts augment Inertia's shared page props.
+publicHoistPattern:
+    - '@inertiajs/core'
