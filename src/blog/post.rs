@@ -130,20 +130,23 @@ impl Post {
 
     /// The status and publish time to store for a requested status.
     ///
-    /// A public post without a publish time goes live now. A public post with a future time is
-    /// scheduled, and one with a past time is published. Drafts and archived posts keep the
-    /// submitted time as is.
+    /// `submitted` is `None` when the request left the time out, which keeps `existing`, and
+    /// `Some(None)` when the editor cleared it. A public post without a publish time goes live
+    /// now. A public post with a future time is scheduled, and one with a past time is published.
+    /// Drafts and archived posts keep the time as is.
     pub fn resolvePublication(
         requested: PostStatus,
-        submitted: Option<Timestamp>,
+        submitted: Option<Option<Timestamp>>,
         existing: Option<Timestamp>,
         now: Timestamp,
     ) -> (PostStatus, Option<Timestamp>) {
+        let publishedAt = submitted.unwrap_or(existing);
+
         if !requested.isPublic() {
-            return (requested, submitted);
+            return (requested, publishedAt);
         }
 
-        match submitted.or(existing) {
+        match publishedAt {
             Some(publishedAt) if publishedAt > now => (PostStatus::Scheduled, Some(publishedAt)),
             Some(publishedAt) => (PostStatus::Published, Some(publishedAt)),
             None => (PostStatus::Published, Some(now)),
@@ -165,7 +168,8 @@ pub struct PostData {
     pub featured_image_id: Option<u64>,
     pub og_image_id: Option<u64>,
     pub status: PostStatus,
-    pub published_at: Option<Timestamp>,
+    /// `None` keeps the current publish time; `Some(None)` clears it.
+    pub published_at: Option<Option<Timestamp>>,
     pub seo_title: Option<String>,
     pub seo_description: Option<String>,
     pub canonical_url: Option<String>,

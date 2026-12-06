@@ -42,13 +42,20 @@ const reload = ['posts', 'filters'];
 const all = 'all';
 
 export default function PostsIndex({ posts, filters, categories, statuses }: Props) {
+    /** The filters as query parameters, without empty ones. */
+    const queryFrom = (values: Partial<Filters>) =>
+        Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== '')) as Record<
+            string,
+            string | number
+        >;
+
     /** Reloads the list with one filter changed, keeping the others. */
     const applyFilter = (changes: Partial<Filters>) => {
-        const query = Object.fromEntries(
-            Object.entries({ ...filters, ...changes }).filter(([, value]) => value !== null && value !== ''),
-        );
-
-        router.get(routes.admin.posts.index(), query, { only: reload, preserveState: true, replace: true });
+        router.get(routes.admin.posts.index(), queryFrom({ ...filters, ...changes }), {
+            only: reload,
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const newPost = (
@@ -67,6 +74,7 @@ export default function PostsIndex({ posts, filters, categories, statuses }: Pro
                     value={filters.search}
                     placeholder="Search titles…"
                     only={reload}
+                    query={queryFrom({ ...filters, search: '' })}
                 />
                 <Select
                     aria-label="Status"

@@ -306,6 +306,11 @@ async fn cachedPosts(
     })
     .await?;
 
+    // A page past the last one (a stale or edited link) is not an empty archive.
+    if page > 1 && cached.posts.is_empty() {
+        return Err(laravel::abort(404));
+    }
+
     Ok(Paginator::new(cached.posts, cached.total, perPage, page))
 }
 

@@ -69,15 +69,20 @@ impl SiteSettings {
         .await
     }
 
-    /// Stores every setting and clears the cache.
+    /// Stores every setting in one transaction and clears the cache.
     pub async fn save(&self) -> laravel::Result<()> {
         let Value::Object(values) = json!(self) else {
             unreachable!("settings serialize to an object");
         };
 
-        for (key, value) in values {
-            Setting::update_or_create(Setting::key.eq(&key), create!(Setting { value, .. })).await?;
-        }
+        laravel::db::transaction(async |_| {
+            for (key, value) in values {
+                Setting::update_or_create(Setting::key.eq(&key), create!(Setting { value, .. })).await?;
+            }
+
+            Ok(())
+        })
+        .await?;
 
         cache::forget(CACHE_KEY).await?;
 

@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 use laravel::time::Timestamp;
-use laravel::validation::{Rule, Rules, ValidatesRequest};
+use laravel::validation::{Rule, Rules, Sometimes, ValidatesRequest};
 use serde_json::Value;
 
 use crate::accounts::User;
@@ -9,6 +9,7 @@ use crate::blog::{Category, Media, Post, PostData, PostStatus};
 /// The post editor form, sent as JSON with the TipTap document in `content`.
 ///
 /// `published_at` arrives as an RFC 3339 timestamp; the editor converts the author's local time.
+/// Leaving it out keeps the current publish time, and `null` publishes a public post now.
 #[laravel::input]
 pub struct PostRequest {
     #[validate(required, max_length(255))]
@@ -28,7 +29,7 @@ pub struct PostRequest {
     og_image_id: Option<u64>,
     #[validate(required)]
     status: PostStatus,
-    published_at: Option<Timestamp>,
+    published_at: Sometimes<Option<Timestamp>>,
     #[validate(max_length(255))]
     seo_title: Option<String>,
     #[validate(max_length(5000))]
@@ -70,7 +71,7 @@ impl From<PostRequest> for PostData {
             featured_image_id: request.featured_image_id,
             og_image_id: request.og_image_id,
             status: request.status,
-            published_at: request.published_at,
+            published_at: request.published_at.present().cloned(),
             seo_title: request.seo_title,
             seo_description: request.seo_description,
             canonical_url: request.canonical_url,

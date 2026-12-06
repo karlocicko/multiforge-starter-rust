@@ -198,3 +198,40 @@ async fn deletingRemovesEveryStoredVariant(app: Application) -> laravel::Result<
 
     Ok(())
 }
+
+#[laravel::test]
+async fn aCorruptImageIsAFileValidationError(app: Application) -> laravel::Result<()> {
+    storage::fake("public")?;
+    let user = User::factory().create().await?;
+    let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+    png.extend_from_slice(&[0; 64]);
+
+    app.post("/admin/media")
+        .acting_as(&user)
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(png, "broken.png"))
+        .await
+        .assert_invalid(&["file"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn extremeAspectRatiosStillGetAnOgCrop(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("public")?;
+    let user = User::factory().create().await?;
+
+    app.post("/admin/media")
+        .acting_as(&user)
+        .header("accept", "application/json")
+        .attach("file", Attachment::fake_image("tall.png", 1, 8000))
+        .await
+        .assert_ok();
+
+    let media = Media::query().first().await?.expect("media was created");
+    let og = image::load_from_memory(&disk.get(&media.variantPath(Some("og"))).await?)?;
+
+    assert_eq!((og.width(), og.height()), (1200, 630));
+
+    Ok(())
+}

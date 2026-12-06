@@ -199,3 +199,39 @@ async fn deletingAPostRemovesIt(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test]
+async fn clearingTheDateOfAScheduledPostPublishesItNow(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let post = Post::factory().scheduled().create().await?;
+
+    app.put(format!("/admin/posts/{}", post.id))
+        .acting_as(&user)
+        .json(json!({ "title": post.title, "status": "published", "published_at": null }))
+        .await
+        .assert_redirect();
+
+    let post = post.fresh().await?.expect("post exists");
+    assert_eq!(post.status, PostStatus::Published);
+    assert!(post.isPubliclyVisible());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn leavingTheDateOutKeepsTheScheduledTime(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let post = Post::factory().scheduled().create().await?;
+
+    app.put(format!("/admin/posts/{}", post.id))
+        .acting_as(&user)
+        .json(json!({ "title": "Renamed", "status": "published" }))
+        .await
+        .assert_redirect();
+
+    let updated = post.fresh().await?.expect("post exists");
+    assert_eq!(updated.status, PostStatus::Scheduled);
+    assert_eq!(updated.published_at, post.published_at);
+
+    Ok(())
+}

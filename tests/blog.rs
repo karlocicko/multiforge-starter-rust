@@ -126,3 +126,13 @@ async fn robotsAndSitemapListThePublicPages(app: Application) -> laravel::Result
 
     Ok(())
 }
+
+#[laravel::test]
+async fn pagesPastTheLastPageAreNotFound(app: Application) -> laravel::Result<()> {
+    Post::factory().published().create().await?;
+
+    app.get("/blog?page=1").await.assert_ok();
+    app.get("/blog?page=7").await.assert_not_found();
+
+    Ok(())
+}

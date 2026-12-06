@@ -2,7 +2,7 @@ import { Button, Input, InputArea, LayerCard, LinkButton, Select, Switch, Tabs, 
 import { setLayoutProps, useForm, usePage } from '@inertiajs/react';
 import { EyeIcon } from '@phosphor-icons/react';
 import type { Content } from '@tiptap/react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import MediaPicker from '@/components/admin/media-picker';
 import PageHeader from '@/components/admin/page-header';
@@ -62,6 +62,13 @@ function toTimestamp(value: string): string | null {
     return value ? new Date(value).toISOString() : null;
 }
 
+/** The saved publish time and how the date input shows it, to tell whether the editor changed it. */
+type SavedPublishedAt = { input: string; timestamp: string | null };
+
+function savedPublishedAt(post: EditablePost | null): SavedPublishedAt {
+    return { input: toLocalInput(post?.published_at ?? null), timestamp: post?.published_at ?? null };
+}
+
 function blankToNull(value: string): string | null {
     return value.trim() === '' ? null : value;
 }
@@ -118,6 +125,7 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
         noindex: post?.noindex ?? false,
     });
     const { data, setData, errors, processing } = form;
+    const saved = useRef(savedPublishedAt(post));
 
     /** Saves with the given status, sending the TipTap document as JSON and blanks as null. */
     const save = (status: PostStatus) => {
@@ -126,7 +134,11 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
             status,
             slug: blankToNull(values.slug),
             excerpt: blankToNull(values.excerpt),
-            published_at: toTimestamp(values.published_at),
+            // The minute-precision input would drop the seconds, so an untouched date sends the stored value.
+            published_at:
+                values.published_at === saved.current.input
+                    ? saved.current.timestamp
+                    : toTimestamp(values.published_at),
             seo_title: blankToNull(values.seo_title),
             seo_description: blankToNull(values.seo_description),
             canonical_url: blankToNull(values.canonical_url),
@@ -134,7 +146,23 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
             og_description: blankToNull(values.og_description),
         }));
 
-        const options = { preserveScroll: true };
+        const options = {
+            preserveScroll: true,
+            // Take the status and publish time the server stored, such as "scheduled" for a future date.
+            onSuccess: (page: { props: unknown }) => {
+                const fresh = (page.props as Partial<Props>).post;
+
+                if (fresh) {
+                    saved.current = savedPublishedAt(fresh);
+                    setData((current) => ({
+                        ...current,
+                        status: fresh.status,
+                        published_at: saved.current.input,
+                        slug: fresh.slug,
+                    }));
+                }
+            },
+        };
 
         if (editing) {
             form.put(routes.admin.posts.update(post.id), options);

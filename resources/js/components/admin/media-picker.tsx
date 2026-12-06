@@ -23,6 +23,8 @@ export default function MediaPicker({ value, onChange, name, label = 'Image', he
     const inputRef = useRef<HTMLInputElement>(null);
     const selectedMediaIdRef = useRef<number | null>(value?.id ?? null);
     const abortRef = useRef<AbortController | null>(null);
+    /** Bumped on every manual selection, so an upload that finishes later doesn't override it. */
+    const selectionGeneration = useRef(0);
     const generatedAltInputId = useId();
     const altInputId = name ? `${name}-alt-text` : generatedAltInputId;
     const [uploading, setUploading] = useState(false);
@@ -59,9 +61,15 @@ export default function MediaPicker({ value, onChange, name, label = 'Image', he
 
         setUploading(true);
         setError(null);
+        const generation = selectionGeneration.current;
 
         try {
             const media = await uploadMedia(file);
+
+            if (generation !== selectionGeneration.current) {
+                return;
+            }
+
             selectedMediaIdRef.current = media.id;
             setAltText(media.alt_text ?? '');
             onChange(media);
@@ -82,6 +90,7 @@ export default function MediaPicker({ value, onChange, name, label = 'Image', he
         }
 
         const reuseMetadata = value?.id === id;
+        selectionGeneration.current += 1;
 
         setAltText(reuseMetadata ? (value.alt_text ?? '') : '');
         selectedMediaIdRef.current = id;
@@ -118,7 +127,8 @@ export default function MediaPicker({ value, onChange, name, label = 'Image', he
             const result = await commitMediaAltIfStillSelected({
                 submittedMediaId: submitted.id,
                 submittedAlt: altText,
-                submittedCaption: submitted.caption,
+                // A placeholder from "Use ID" doesn't know the caption, so leave it out and the server keeps it.
+                submittedCaption: submitted.url === '' ? undefined : submitted.caption,
                 getSelectedMediaId: () => selectedMediaIdRef.current,
                 signal: abortRef.current?.signal,
             });
@@ -153,6 +163,7 @@ export default function MediaPicker({ value, onChange, name, label = 'Image', he
                         onClick={() => {
                             selectedMediaIdRef.current = null;
                             setAltText('');
+                            selectionGeneration.current += 1;
                             onChange(null);
                         }}
                     >

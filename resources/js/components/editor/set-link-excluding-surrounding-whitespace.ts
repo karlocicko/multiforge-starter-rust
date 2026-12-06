@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import { focusedEditorChain } from '@/components/editor/sync-editor-content';
-import { surroundingWhitespaceLengths } from '@/components/editor/toggle-mark-excluding-surrounding-whitespace';
+import { trimmedRange } from '@/components/editor/toggle-mark-excluding-surrounding-whitespace';
 
 export function markRangeExcludingWhitespace(editor: Editor): {
     from: number;
@@ -12,16 +12,7 @@ export function markRangeExcludingWhitespace(editor: Editor): {
         return { from, to };
     }
 
-    const selected = editor.state.doc.textBetween(from, to);
-    const { leading, trailing } = surroundingWhitespaceLengths(selected);
-    const nextFrom = from + leading;
-    const nextTo = to - trailing;
-
-    if (nextFrom >= nextTo) {
-        return { from, to };
-    }
-
-    return { from: nextFrom, to: nextTo };
+    return trimmedRange(editor.state.doc, from, to) ?? { from, to };
 }
 
 export function setLinkExcludingSurroundingWhitespace(editor: Editor, href: string): boolean {

@@ -55,6 +55,9 @@ export default function RichTextEditor({
                 },
                 // Replaced by ListItemWithHeading so list items can keep heading nodes.
                 listItem: false,
+                // Registered below with their own configuration; StarterKit's copies would add a second click handler.
+                link: false,
+                underline: false,
             }),
             ListItemWithHeading,
             ExcludeSurroundingWhitespaceFromMarks,

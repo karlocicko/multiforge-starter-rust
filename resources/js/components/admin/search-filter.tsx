@@ -9,10 +9,12 @@ type Props = {
     placeholder: string;
     /** Props to reload, so the rest of the page keeps its state. */
     only: string[];
+    /** Other active filters, kept in the query when the search changes. */
+    query?: Record<string, string | number>;
 };
 
 /** A search box that reloads the list as the user types. */
-export default function SearchFilter({ url, value, placeholder, only }: Props) {
+export default function SearchFilter({ url, value, placeholder, only, query = {} }: Props) {
     const [search, setSearch] = useState(value);
     const firstRender = useRef(true);
 
@@ -23,7 +25,7 @@ export default function SearchFilter({ url, value, placeholder, only }: Props) {
         }
 
         const timeout = setTimeout(() => {
-            router.get(url, search ? { search } : {}, { only, preserveState: true, replace: true });
+            router.get(url, search ? { ...query, search } : query, { only, preserveState: true, replace: true });
         }, 300);
 
         return () => clearTimeout(timeout);

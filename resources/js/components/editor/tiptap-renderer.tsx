@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { Fragment } from 'react';
 import type { JSONContent, Content } from '@tiptap/react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -6,6 +7,34 @@ type TipTapRendererProps = {
     content: Content | null | undefined;
     className?: string;
 };
+
+/** Whether `href` is a page of this site, not a file such as `/storage/…` or `/sitemap.xml`. */
+function isInternalPage(href: string): boolean {
+    if (typeof window === 'undefined') {
+        return false;
+    }
+
+    let url: URL;
+
+    try {
+        url = new URL(href, window.location.origin);
+    } catch {
+        return false;
+    }
+
+    return (
+        url.origin === window.location.origin &&
+        !url.pathname.startsWith('/storage/') &&
+        !/\.[a-z0-9]+$/iu.test(url.pathname)
+    );
+}
+
+/** An ordered list's first number, or `undefined` for the default 1. */
+function listStart(value: unknown): number | undefined {
+    const start = Number(value);
+
+    return Number.isInteger(start) && start !== 1 ? start : undefined;
+}
 
 const SAFE_ABSOLUTE_URL_PATTERN = /^(?:https?:|mailto:|tel:)/i;
 
@@ -112,6 +141,11 @@ function applyMarks(text: string, marks?: JSONContent['marks']): ReactNode {
                 const href = sanitizeUrl(mark.attrs?.href, '#');
                 const target = typeof mark.attrs?.target === 'string' ? mark.attrs.target : undefined;
 
+                // Same-tab links to pages of this site navigate client-side.
+                if (target === undefined && isInternalPage(href)) {
+                    return <Link href={href}>{acc}</Link>;
+                }
+
                 return (
                     <a href={href} target={target} rel={target === '_blank' ? 'noopener noreferrer' : undefined}>
                         {acc}
@@ -179,7 +213,7 @@ function renderNode(node: JSONContent): ReactNode {
         case 'bulletList':
             return <ul>{renderNodes(node.content)}</ul>;
         case 'orderedList':
-            return <ol>{renderNodes(node.content)}</ol>;
+            return <ol start={listStart(node.attrs?.start)}>{renderNodes(node.content)}</ol>;
         case 'listItem':
             return <li>{renderNodes(node.content)}</li>;
         case 'blockquote':
