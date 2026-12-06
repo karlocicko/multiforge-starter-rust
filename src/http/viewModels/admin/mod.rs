@@ -1,12 +1,18 @@
 mod authors;
 mod categories;
+mod dashboard;
 mod media;
+mod posts;
 mod redirects;
+mod settings;
 
 pub use authors::{AuthorIndexPage, AuthorRow};
 pub use categories::{CategoryEditPage, CategoryForm, CategoryIndexPage, CategoryRow};
+pub use dashboard::{DashboardPage, PostStats, RecentPost};
 pub use media::{MediaIndexPage, UploadedMedia};
+pub use posts::{PostFilters, PostForm, PostFormPage, PostIndexPage, PostRow, PostSort, SortDirection, StatusOption};
 pub use redirects::{RedirectEditPage, RedirectIndexPage, RedirectRow};
+pub use settings::SettingsEditPage;
 
 use serde::Serialize;
 

@@ -1,6 +1,8 @@
 use laravel::http::UploadedFile;
 
-use crate::blog::MediaData;
+use laravel::validation::Sometimes;
+
+use crate::blog::{MediaChanges, MediaData};
 
 /// An image upload from the media library, the post editor, or the settings page.
 #[laravel::input]
@@ -27,21 +29,21 @@ impl StoreMediaRequest {
     }
 }
 
-/// The alt text and caption form on a media card.
+/// The alt text and caption form on a media card; the editor sends only the alt text.
 #[laravel::input]
 #[validate(authenticated)]
 pub struct UpdateMediaRequest {
     #[validate(max_length(255))]
-    alt_text: Option<String>,
+    alt_text: Sometimes<Option<String>>,
     #[validate(max_length(255))]
-    caption: Option<String>,
+    caption: Sometimes<Option<String>>,
 }
 
-impl From<UpdateMediaRequest> for MediaData {
+impl From<UpdateMediaRequest> for MediaChanges {
     fn from(request: UpdateMediaRequest) -> Self {
-        MediaData {
-            alt_text: request.alt_text,
-            caption: request.caption,
+        MediaChanges {
+            alt_text: request.alt_text.present().cloned(),
+            caption: request.caption.present().cloned(),
         }
     }
 }

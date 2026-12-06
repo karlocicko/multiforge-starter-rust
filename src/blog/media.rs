@@ -1,8 +1,7 @@
 use laravel::model::{Faker, IntoCreate, create, factory, model};
-use laravel::pagination::Paginator;
 use laravel::storage;
 use laravel::time::Timestamp;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// The disk every upload is stored on; attach a Laravel Cloud bucket named `public` in production.
 pub const MEDIA_DISK: &str = "public";
@@ -34,8 +33,14 @@ pub struct MediaData {
     pub caption: Option<String>,
 }
 
+/// Changes to an image's descriptions; `None` keeps the current value, `Some(None)` clears it.
+pub struct MediaChanges {
+    pub alt_text: Option<Option<String>>,
+    pub caption: Option<Option<String>>,
+}
+
 /// What the admin and blog pages receive for an image.
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MediaResource {
     pub id: u64,
     pub url: String,
@@ -49,7 +54,7 @@ pub struct MediaResource {
     pub variants: MediaVariants,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MediaVariants {
     pub thumbnail: String,
     pub card: String,
@@ -105,21 +110,12 @@ impl Media {
         })
     }
 
-    pub async fn resources(media: &[Media]) -> laravel::Result<Vec<MediaResource>> {
-        let mut resources = Vec::with_capacity(media.len());
-
-        for item in media {
-            resources.push(item.resource().await?);
+    /// The resource of an optional image, such as a post's featured image.
+    pub async fn resourceOf(media: Option<&Media>) -> laravel::Result<Option<MediaResource>> {
+        match media {
+            Some(media) => Ok(Some(media.resource().await?)),
+            None => Ok(None),
         }
-
-        Ok(resources)
-    }
-
-    /// Turns a page of media into resources, keeping the page's links and totals.
-    pub async fn resourcePage(page: Paginator<Media>) -> laravel::Result<Paginator<MediaResource>> {
-        let mut resources = Self::resources(page.items()).await?.into_iter();
-
-        Ok(page.map(|_| resources.next().expect("one resource per media item")))
     }
 }
 

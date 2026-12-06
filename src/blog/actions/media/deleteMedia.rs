@@ -28,7 +28,7 @@ pub async fn deleteMedia(media: Media) -> laravel::Result<()> {
 async fn isInUse(media: &Media) -> laravel::Result<bool> {
     let settings = SiteSettings::load().await?;
 
-    if [settings.logo_media_id, settings.default_og_image_id].contains(&Some(media.id)) {
+    if settings.usesMedia(media) {
         return Ok(true);
     }
 

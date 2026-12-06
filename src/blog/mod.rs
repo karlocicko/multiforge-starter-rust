@@ -10,6 +10,6 @@ mod redirect;
 
 pub use author::{AuthorData, AuthorPolicy};
 pub use category::{Category, CategoryData, CategoryFactory};
-pub use media::{MEDIA_DISK, Media, MediaData, MediaFactory, MediaResource, MediaVariants, VARIANTS};
-pub use post::{Post, PostFactory, PostStatus};
+pub use media::{MEDIA_DISK, Media, MediaChanges, MediaData, MediaFactory, MediaResource, MediaVariants, VARIANTS};
+pub use post::{Post, PostData, PostFactory, PostStatus};
 pub use redirect::{Redirect, RedirectData, RedirectFactory, RedirectStatus};

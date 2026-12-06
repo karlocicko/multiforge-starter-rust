@@ -6,6 +6,7 @@ use crate::blog::actions;
 use crate::http::requests::admin::{StoreMediaRequest, UpdateMediaRequest};
 use crate::http::toast;
 use crate::http::viewModels::admin::{MediaIndexPage, SearchFilters, UploadedMedia};
+use crate::http::viewModels::mapPage;
 
 pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page> {
     let page = Media::query()
@@ -23,7 +24,7 @@ pub async fn index(Query(filters): Query<SearchFilters>) -> laravel::Result<Page
     Ok(inertia::render(
         "admin/media/Index",
         MediaIndexPage {
-            media: Media::resourcePage(page).await?,
+            media: mapPage(page, Media::resource).await?,
             filters,
         },
     ))

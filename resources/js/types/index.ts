@@ -42,3 +42,40 @@ export type MediaItem = {
         og: string;
     };
 };
+
+export type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived';
+
+export type AuthorSummary = {
+    id: number;
+    name: string;
+    slug: string | null;
+};
+
+export type CategorySummary = {
+    id: number;
+    name: string;
+    slug: string;
+};
+
+export type PostCard = {
+    id: number;
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    published_at: string | null;
+    category: CategorySummary | null;
+    featured_image: MediaItem | null;
+    author: AuthorSummary;
+};
+
+export type PostDetail = Omit<PostCard, 'published_at'> & {
+    content: Record<string, unknown>;
+    published_at: string | null;
+    updated_at: string;
+    is_preview: boolean;
+};
+
+export type StatusOption = {
+    value: PostStatus;
+    label: string;
+};

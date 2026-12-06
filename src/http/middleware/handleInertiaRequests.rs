@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::accounts::User;
+use crate::site::SiteSettings;
 
 pub struct HandleInertiaRequests;
 
@@ -11,7 +12,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         let user: Option<User> = request.user().await?;
 
         Ok(props! {
-            name => laravel::config().app.name.clone(),
+            name => SiteSettings::load().await?.siteName().to_owned(),
             auth => json!({ "user": user }),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
