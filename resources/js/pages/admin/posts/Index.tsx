@@ -43,7 +43,7 @@ const reload = ['posts', 'filters'];
 const all = 'all';
 
 export default function PostsIndex({ posts, filters: serverFilters, categories, statuses }: Props) {
-    // The filters as selected, ahead of a pending reload, so a search sent meanwhile includes them.
+    // The filters as selected, ahead of a pending reload, so the next change sent meanwhile keeps them.
     const [filters, setFilters] = useState(serverFilters);
     const [syncedFilters, setSyncedFilters] = useState(serverFilters);
 
@@ -68,6 +68,10 @@ export default function PostsIndex({ posts, filters: serverFilters, categories, 
             only: reload,
             preserveState: true,
             replace: true,
+            // A failed reload keeps the old results, so the controls go back to the filters they show.
+            // A newer selection cancels this visit instead of failing it, so it is never reset here.
+            onHttpException: () => setFilters(serverFilters),
+            onNetworkError: () => setFilters(serverFilters),
         });
     };
 
@@ -87,7 +91,7 @@ export default function PostsIndex({ posts, filters: serverFilters, categories, 
                     value={filters.search}
                     placeholder="Search titles…"
                     only={reload}
-                    query={queryFrom({ ...filters, search: '' })}
+                    onSearch={(search) => applyFilter({ search })}
                 />
                 <Select
                     aria-label="Status"

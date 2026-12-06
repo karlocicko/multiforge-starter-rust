@@ -31,6 +31,10 @@ function isInternalPage(href: string): boolean {
 
 /** An ordered list's first number, or `undefined` for the default 1. */
 function listStart(value: unknown): number | undefined {
+    if (typeof value !== 'number' && (typeof value !== 'string' || value.trim() === '')) {
+        return undefined;
+    }
+
     const start = Number(value);
 
     return Number.isInteger(start) && start !== 1 ? start : undefined;

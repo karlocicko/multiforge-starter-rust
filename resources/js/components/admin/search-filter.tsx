@@ -9,17 +9,17 @@ type Props = {
     placeholder: string;
     /** Props to reload, so the rest of the page keeps its state. */
     only: string[];
-    /** Other active filters, kept in the query when the search changes. */
-    query?: Record<string, string | number>;
+    /** Runs the search instead of the default reload, for a page that combines it with other filters. */
+    onSearch?: (search: string) => void;
 };
 
 /** A search box that reloads the list as the user types. */
-export default function SearchFilter({ url, value, placeholder, only, query = {} }: Props) {
+export default function SearchFilter({ url, value, placeholder, only, onSearch }: Props) {
     const [search, setSearch] = useState(value);
     const firstRender = useRef(true);
-    // The timer reads the filters when it fires, so a select changed during the debounce isn't undone.
-    const latestQuery = useRef(query);
-    latestQuery.current = query;
+    // The timer calls the latest handler, so a filter changed during the debounce isn't undone.
+    const latestOnSearch = useRef(onSearch);
+    latestOnSearch.current = onSearch;
 
     useEffect(() => {
         if (firstRender.current) {
@@ -28,11 +28,12 @@ export default function SearchFilter({ url, value, placeholder, only, query = {}
         }
 
         const timeout = setTimeout(() => {
-            router.get(url, search ? { ...latestQuery.current, search } : latestQuery.current, {
-                only,
-                preserveState: true,
-                replace: true,
-            });
+            if (latestOnSearch.current) {
+                latestOnSearch.current(search);
+                return;
+            }
+
+            router.get(url, search ? { search } : {}, { only, preserveState: true, replace: true });
         }, 300);
 
         return () => clearTimeout(timeout);
