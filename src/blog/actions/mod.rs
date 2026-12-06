@@ -3,4 +3,5 @@
 
 pub mod authors;
 pub mod categories;
+pub mod media;
 pub mod redirects;

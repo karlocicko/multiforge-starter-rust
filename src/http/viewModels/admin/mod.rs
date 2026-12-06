@@ -1,9 +1,11 @@
 mod authors;
 mod categories;
+mod media;
 mod redirects;
 
 pub use authors::{AuthorIndexPage, AuthorRow};
 pub use categories::{CategoryEditPage, CategoryForm, CategoryIndexPage, CategoryRow};
+pub use media::{MediaIndexPage, UploadedMedia};
 pub use redirects::{RedirectEditPage, RedirectIndexPage, RedirectRow};
 
 use serde::Serialize;

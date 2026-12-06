@@ -1,7 +1,11 @@
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::pagination::Paginator;
 use laravel::storage;
 use laravel::time::Timestamp;
 use serde::Serialize;
+
+/// The disk every upload is stored on; attach a Laravel Cloud bucket named `public` in production.
+pub const MEDIA_DISK: &str = "public";
 
 /// The resized WebP copies stored next to every original upload.
 pub const VARIANTS: [(&str, u32); 3] = [("thumbnail", 400), ("card", 800), ("article", 1400)];
@@ -22,6 +26,12 @@ pub struct Media {
     pub caption: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+/// The editable descriptions of an image, the input of the upload and update actions.
+pub struct MediaData {
+    pub alt_text: Option<String>,
+    pub caption: Option<String>,
 }
 
 /// What the admin and blog pages receive for an image.
@@ -103,6 +113,13 @@ impl Media {
         }
 
         Ok(resources)
+    }
+
+    /// Turns a page of media into resources, keeping the page's links and totals.
+    pub async fn resourcePage(page: Paginator<Media>) -> laravel::Result<Paginator<MediaResource>> {
+        let mut resources = Self::resources(page.items()).await?.into_iter();
+
+        Ok(page.map(|_| resources.next().expect("one resource per media item")))
     }
 }
 

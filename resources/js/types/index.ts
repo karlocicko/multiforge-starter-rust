@@ -24,3 +24,21 @@ export type Paginator<T> = {
     per_page: number;
     total: number;
 };
+
+export type MediaItem = {
+    id: number;
+    url: string;
+    alt_text: string | null;
+    caption: string | null;
+    width: number | null;
+    height: number | null;
+    mime_type: string;
+    original_filename: string;
+    size: number;
+    variants: {
+        thumbnail: string;
+        card: string;
+        article: string;
+        og: string;
+    };
+};

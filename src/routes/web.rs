@@ -112,6 +112,13 @@ pub fn routes(route: &mut Router) {
                     .put("/authors/{user}", admin::authors::update)
                     .middleware(slugifySlug);
                 route.delete("/authors/{user}", admin::authors::destroy);
+
+                route
+                    .get("/media", admin::media::index)
+                    .with_head(Head::new().title("Media"));
+                route.post("/media", admin::media::store);
+                route.patch("/media/{media}", admin::media::update);
+                route.delete("/media/{media}", admin::media::destroy);
             });
     });
 
