@@ -129,6 +129,8 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
 
     /** Saves with the given status, sending the TipTap document as JSON and blanks as null. */
     const save = (status: PostStatus) => {
+        const submitted = { status: data.status, slug: data.slug, published_at: data.published_at };
+
         form.transform((values) => ({
             ...values,
             status,
@@ -154,11 +156,15 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
 
                 if (fresh) {
                     saved.current = savedPublishedAt(fresh);
+                    // Fields edited while the save was pending keep the newer edit.
                     setData((current) => ({
                         ...current,
-                        status: fresh.status,
-                        published_at: saved.current.input,
-                        slug: fresh.slug,
+                        status: current.status === submitted.status ? fresh.status : current.status,
+                        published_at:
+                            current.published_at === submitted.published_at
+                                ? saved.current.input
+                                : current.published_at,
+                        slug: current.slug === submitted.slug ? fresh.slug : current.slug,
                     }));
                 }
             },

@@ -17,6 +17,9 @@ type Props = {
 export default function SearchFilter({ url, value, placeholder, only, query = {} }: Props) {
     const [search, setSearch] = useState(value);
     const firstRender = useRef(true);
+    // The timer reads the filters when it fires, so a select changed during the debounce isn't undone.
+    const latestQuery = useRef(query);
+    latestQuery.current = query;
 
     useEffect(() => {
         if (firstRender.current) {
@@ -25,7 +28,11 @@ export default function SearchFilter({ url, value, placeholder, only, query = {}
         }
 
         const timeout = setTimeout(() => {
-            router.get(url, search ? { ...query, search } : query, { only, preserveState: true, replace: true });
+            router.get(url, search ? { ...latestQuery.current, search } : latestQuery.current, {
+                only,
+                preserveState: true,
+                replace: true,
+            });
         }, 300);
 
         return () => clearTimeout(timeout);
