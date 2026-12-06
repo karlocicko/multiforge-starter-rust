@@ -2,16 +2,17 @@
 
 use laravel::db::Condition;
 use laravel::head::schema::Thing;
-use laravel::head::{self, Head, OgImage, OgType, TwitterCard};
+use laravel::head::{self, Head, OgType, TwitterCard};
 use laravel::http::header;
 use laravel::inertia::{self, Page};
 use laravel::pagination::{self, Paginator};
 use laravel::prelude::*;
 use laravel::url;
-use serde_json::{Value, json};
 
 use crate::accounts::User;
 use crate::blog::cache::{self, BlogCacheKey};
+use crate::blog::seo::{applyPostSeo, personSchema};
+use crate::blog::sitemap::sitemapXml;
 use crate::blog::{Category, Post};
 use crate::http::viewModels::blog::{
     AuthorProfile, BlogAuthorPage, BlogCategoryPage, BlogIndexPage, BlogPostPage, CachedPostPage, CategoryHeader,
@@ -171,109 +172,6 @@ pub async fn sitemap() -> laravel::Result<Response> {
     Ok(([(header::CONTENT_TYPE, "application/xml; charset=UTF-8")], xml).into_response())
 }
 
-/// Sets the title, description, social tags, robots, and `BlogPosting` schema of a post page.
-pub async fn applyPostSeo(post: &Post, isPreview: bool) -> laravel::Result<()> {
-    let settings = SiteSettings::load().await?;
-
-    let title = post.seo_title.clone().unwrap_or_else(|| post.title.clone());
-    let description = post
-        .seo_description
-        .clone()
-        .or_else(|| post.excerpt.clone())
-        .unwrap_or_else(|| post.title.clone());
-    let canonical = post
-        .canonical_url
-        .clone()
-        .unwrap_or_else(|| url::to(&post.publicPath()));
-
-    let defaultOgImage = settings.defaultOgImage().await?;
-    let image = post
-        .og_image
-        .as_ref()
-        .or(post.featured_image.as_ref())
-        .or(defaultOgImage.as_ref());
-
-    let mut head = Head::new()
-        .title(&title)
-        .description(&description)
-        .canonical_url(&canonical)
-        .og_type(OgType::Article)
-        .og_title(post.og_title.clone().unwrap_or_else(|| title.clone()))
-        .og_description(post.og_description.clone().unwrap_or_else(|| description.clone()))
-        .og_site_name(settings.siteName())
-        .twitter_card(TwitterCard::SummaryLargeImage);
-
-    let imageUrl = match image {
-        Some(image) => Some(image.url(Some("og")).await?),
-        None => None,
-    };
-
-    if let (Some(image), Some(imageUrl)) = (image, &imageUrl) {
-        head = head.og_image(
-            OgImage::new(imageUrl)
-                .alt(image.alt_text.clone().unwrap_or_else(|| post.title.clone()))
-                .size(1200, 630),
-        );
-    }
-
-    if isPreview || post.noindex || !post.isPubliclyVisible() {
-        head = head.hidden_from_robots();
-    }
-
-    let author = &*post.author;
-    let mut publisher = json!({
-        "@type": "Organization",
-        "name": settings.publisherName(),
-    });
-
-    if let Some(logo) = settings.logo().await? {
-        publisher["logo"] = json!({ "@type": "ImageObject", "url": logo.url(None).await? });
-    }
-
-    let mut schema = Thing::new("BlogPosting")
-        .set("headline", &title)
-        .set("description", &description)
-        .set("mainEntityOfPage", &canonical)
-        .set("url", &canonical)
-        .set("author", personSchema(author, &url::to(&author.publicPath())))
-        .set("publisher", publisher)
-        .set("dateModified", post.updated_at.to_string());
-
-    if let Some(publishedAt) = post.published_at {
-        schema = schema.set("datePublished", publishedAt.to_string());
-    }
-
-    if let Some(imageUrl) = imageUrl {
-        schema = schema.set("image", [imageUrl]);
-    }
-
-    head::merge(head.schema(schema));
-
-    Ok(())
-}
-
-/// The `Person` schema of an author, linking their profile pages with `sameAs`.
-fn personSchema(author: &User, profileUrl: &str) -> Value {
-    let mut person = json!({ "@type": "Person", "name": author.name });
-
-    if author.slug.is_some() {
-        person["@id"] = json!(format!("{profileUrl}#person"));
-        person["url"] = json!(profileUrl);
-    }
-
-    if let Some(bio) = &author.bio {
-        person["description"] = json!(bio);
-    }
-
-    let sameAs = author.sameAsUrls();
-
-    if !sameAs.is_empty() {
-        person["sameAs"] = json!(sameAs);
-    }
-
-    person
-}
-
 fn currentPage() -> u64 {
     pagination::current_page().clamp(1, MAX_PAGE)
 }
@@ -312,81 +210,4 @@ async fn cachedPosts(
     }
 
     Ok(Paginator::new(cached.posts, cached.total, perPage, page))
-}
-
-async fn sitemapXml() -> laravel::Result<String> {
-    let mut entries = vec![(url::to("/blog"), None, "daily", "0.8")];
-
-    let posts = Post::query()
-        .filter(Post::publiclyVisible())
-        .order_by(Post::published_at.desc())
-        .get()
-        .await?;
-
-    for post in &posts {
-        entries.push((
-            url::to(&post.publicPath()),
-            Some(post.updated_at.to_string()),
-            "weekly",
-            "0.7",
-        ));
-    }
-
-    let mut categoryIds: Vec<u64> = posts.iter().filter_map(|post| post.category_id).collect();
-    categoryIds.sort_unstable();
-    categoryIds.dedup();
-
-    let categories = Category::query()
-        .filter(Category::id.is_in(categoryIds))
-        .order_by(Category::name.asc())
-        .get()
-        .await?;
-
-    for category in &categories {
-        entries.push((url::to(&category.publicPath()), None, "weekly", "0.6"));
-    }
-
-    let mut authorIds: Vec<u64> = posts.iter().map(|post| post.user_id).collect();
-    authorIds.sort_unstable();
-    authorIds.dedup();
-
-    let authors = User::query()
-        .filter(User::id.is_in(authorIds))
-        .filter(User::slug.is_not_null())
-        .order_by(User::name.asc())
-        .get()
-        .await?;
-
-    for author in &authors {
-        entries.push((url::to(&author.publicPath()), None, "weekly", "0.5"));
-    }
-
-    let mut xml = String::from(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
-    );
-
-    for (location, lastModified, frequency, priority) in entries {
-        xml.push_str("  <url>\n");
-        xml.push_str(&format!("    <loc>{}</loc>\n", escapeXml(&location)));
-
-        if let Some(lastModified) = lastModified {
-            xml.push_str(&format!("    <lastmod>{lastModified}</lastmod>\n"));
-        }
-
-        xml.push_str(&format!("    <changefreq>{frequency}</changefreq>\n"));
-        xml.push_str(&format!("    <priority>{priority}</priority>\n"));
-        xml.push_str("  </url>\n");
-    }
-
-    xml.push_str("</urlset>\n");
-
-    Ok(xml)
-}
-
-fn escapeXml(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
 }

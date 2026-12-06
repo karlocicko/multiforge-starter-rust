@@ -1,8 +1,9 @@
-import { Button, Input, InputArea, LayerCard, Text } from '@cloudflare/kumo';
+import { Button, Input, InputArea } from '@cloudflare/kumo';
 import { Form } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 
 import MediaPicker from '@/components/admin/media-picker';
+import FormSection from '@/components/admin/form-section';
 import PageHeader from '@/components/admin/page-header';
 import { routes } from '@/routes';
 import type { MediaItem } from '@/types';
@@ -33,18 +34,6 @@ const networks: { key: SocialNetwork; label: string }[] = [
     { key: 'github', label: 'GitHub' },
 ];
 
-function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-    return (
-        <LayerCard>
-            <LayerCard.Secondary className="grid gap-0.5">
-                <Text bold>{title}</Text>
-                <Text variant="secondary">{description}</Text>
-            </LayerCard.Secondary>
-            <LayerCard.Primary className="grid gap-4 px-5 py-4">{children}</LayerCard.Primary>
-        </LayerCard>
-    );
-}
-
 export default function SettingsEdit({ settings, logo: initialLogo, default_og_image }: Props) {
     const [logo, setLogo] = useState<MediaItem | null>(initialLogo);
     const [defaultOgImage, setDefaultOgImage] = useState<MediaItem | null>(default_og_image);
@@ -66,7 +55,7 @@ export default function SettingsEdit({ settings, logo: initialLogo, default_og_i
             >
                 {({ processing, errors }) => (
                     <>
-                        <Section title="General" description="How the blog introduces itself.">
+                        <FormSection title="General" description="How the blog introduces itself.">
                             <Input
                                 label="Site name"
                                 name="site_name"
@@ -101,9 +90,12 @@ export default function SettingsEdit({ settings, logo: initialLogo, default_og_i
                                     error={errors.posts_per_page}
                                 />
                             </div>
-                        </Section>
+                        </FormSection>
 
-                        <Section title="SEO defaults" description="Used by the blog index and pages without their own.">
+                        <FormSection
+                            title="SEO defaults"
+                            description="Used by the blog index and pages without their own."
+                        >
                             <Input
                                 label="Default SEO title"
                                 name="default_seo_title"
@@ -117,9 +109,9 @@ export default function SettingsEdit({ settings, logo: initialLogo, default_og_i
                                 defaultValue={settings.default_seo_description ?? ''}
                                 error={errors.default_seo_description}
                             />
-                        </Section>
+                        </FormSection>
 
-                        <Section
+                        <FormSection
                             title="Branding and social image"
                             description="The logo and the fallback sharing image."
                         >
@@ -139,9 +131,9 @@ export default function SettingsEdit({ settings, logo: initialLogo, default_og_i
                                     onChange={setDefaultOgImage}
                                 />
                             </div>
-                        </Section>
+                        </FormSection>
 
-                        <Section title="Social links" description="Profiles linked from the site.">
+                        <FormSection title="Social links" description="Profiles linked from the site.">
                             <div className="grid gap-4 md:grid-cols-2">
                                 {networks.map((network) => (
                                     <Input
@@ -155,7 +147,7 @@ export default function SettingsEdit({ settings, logo: initialLogo, default_og_i
                                     />
                                 ))}
                             </div>
-                        </Section>
+                        </FormSection>
 
                         <div>
                             <Button type="submit" variant="primary" loading={processing}>

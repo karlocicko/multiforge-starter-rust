@@ -7,6 +7,8 @@ mod category;
 mod media;
 mod post;
 mod redirect;
+pub mod seo;
+pub mod sitemap;
 
 pub use author::{AuthorData, AuthorPolicy};
 pub use category::{Category, CategoryData, CategoryFactory};

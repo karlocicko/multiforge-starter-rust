@@ -5,8 +5,8 @@ use laravel::prelude::*;
 
 use crate::accounts::User;
 use crate::blog::actions;
+use crate::blog::seo::applyPostSeo;
 use crate::blog::{Category, Post};
-use crate::http::handlers::blog::applyPostSeo;
 use crate::http::requests::admin::PostRequest;
 use crate::http::toast;
 use crate::http::viewModels::admin::{

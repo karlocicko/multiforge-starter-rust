@@ -1,10 +1,11 @@
-import { Button, Input, InputArea, LayerCard, LinkButton, Select, Switch, Tabs, Text } from '@cloudflare/kumo';
+import { Button, Input, InputArea, LinkButton, Select, Switch, Tabs, Text } from '@cloudflare/kumo';
 import { setLayoutProps, useForm, usePage } from '@inertiajs/react';
 import { EyeIcon } from '@phosphor-icons/react';
 import type { Content } from '@tiptap/react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 
 import MediaPicker from '@/components/admin/media-picker';
+import FormSection from '@/components/admin/form-section';
 import PageHeader from '@/components/admin/page-header';
 import StatusBadge from '@/components/admin/status-badge';
 import RichTextEditor from '@/components/editor/rich-text-editor';
@@ -71,18 +72,6 @@ function savedPublishedAt(post: EditablePost | null): SavedPublishedAt {
 
 function blankToNull(value: string): string | null {
     return value.trim() === '' ? null : value;
-}
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-    return (
-        <LayerCard>
-            <LayerCard.Secondary className="grid gap-0.5">
-                <Text bold>{title}</Text>
-                {description ? <Text variant="secondary">{description}</Text> : null}
-            </LayerCard.Secondary>
-            <LayerCard.Primary className="grid gap-4 px-5 py-4">{children}</LayerCard.Primary>
-        </LayerCard>
-    );
 }
 
 function lengthHint(value: string, recommended: number): string {
@@ -208,10 +197,10 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="grid content-start gap-6">
-                    <Section title="Post" description="The article readers see.">
+                    <FormSection title="Post" description="The article readers see.">
                         <RichTextEditor value={data.content} onChange={(content) => setData('content', content)} />
                         {errors.content ? <Text variant="error">{errors.content}</Text> : null}
-                    </Section>
+                    </FormSection>
 
                     <div className="grid gap-4">
                         <Tabs
@@ -225,7 +214,7 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                         />
 
                         {tab === 'seo' ? (
-                            <Section
+                            <FormSection
                                 title="Search engine optimization"
                                 description="How the post shows up in search results."
                             >
@@ -259,9 +248,9 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                                     checked={data.noindex}
                                     onCheckedChange={(checked) => setData('noindex', checked)}
                                 />
-                            </Section>
+                            </FormSection>
                         ) : (
-                            <Section title="Social sharing" description="How the post looks when shared.">
+                            <FormSection title="Social sharing" description="How the post looks when shared.">
                                 <Input
                                     label="OG title"
                                     value={data.og_title}
@@ -286,13 +275,13 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                                         setData('og_image_id', media?.id ?? null);
                                     }}
                                 />
-                            </Section>
+                            </FormSection>
                         )}
                     </div>
                 </div>
 
                 <div className="grid content-start gap-6">
-                    <Section title="Details">
+                    <FormSection title="Details">
                         <Input
                             label="Title"
                             required
@@ -338,9 +327,9 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                             }}
                             error={errors.category_id}
                         />
-                    </Section>
+                    </FormSection>
 
-                    <Section title="Featured image">
+                    <FormSection title="Featured image">
                         <MediaPicker
                             label="Featured image"
                             name="featured_image_id"
@@ -350,9 +339,9 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                                 setData('featured_image_id', media?.id ?? null);
                             }}
                         />
-                    </Section>
+                    </FormSection>
 
-                    <Section title="Publishing">
+                    <FormSection title="Publishing">
                         <div className="flex items-center justify-between gap-2">
                             <Text variant="secondary">Current status</Text>
                             <StatusBadge status={post?.status ?? 'draft'} />
@@ -385,7 +374,7 @@ export default function PostForm({ post, categories, authors, statuses }: Props)
                                 View live post
                             </LinkButton>
                         ) : null}
-                    </Section>
+                    </FormSection>
                 </div>
             </div>
         </div>

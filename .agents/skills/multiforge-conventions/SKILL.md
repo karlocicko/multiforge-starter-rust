@@ -31,8 +31,9 @@ Code is grouped by domain, not by kind. Each domain module owns its models, poli
 | Module | Owns |
 | --- | --- |
 | `src/accounts/` | `User` (model, factory), first-admin `registration` |
-| `src/blog/` | posts, categories, authors, media, redirects, SEO, blog cache |
+| `src/blog/` | posts, categories, authors, media, redirects, SEO (`seo.rs`), sitemap, blog cache |
 | `src/site/` | site settings and branding |
+| `src/support/` | small helpers shared by several domains, such as `uniqueSlug` |
 
 - A model, its enums, its policy, and its factory share one file (`src/blog/post.rs`), ordered model → policy → factory.
 - Multi-step write operations are plain `async fn`s in `src/<domain>/actions/<resource>/`, exactly one action per file named after what it does (`actions/categories/createCategory.rs`, `updateCategory.rs`, `deleteCategory.rs`), called as `actions::categories::createCategory(..)`, never wrapper structs. They take a plain data struct defined next to the model (`CategoryData` in `blog/category.rs`), not an HTTP request type, and flush `blog::cache` when public pages change.

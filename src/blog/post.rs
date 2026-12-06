@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use crate::accounts::User;
 use crate::blog::{Category, Media};
+use crate::support;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -104,28 +105,14 @@ impl Post {
 
     /// A slug derived from `source` that no other post has, falling back to `post`.
     pub async fn uniqueSlug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
-        let base = match source.ascii().slug() {
-            slug if slug.is_empty() => "post".to_owned(),
-            slug => slug,
-        };
-
-        let mut candidate = base.clone();
-        let mut counter = 1;
-
-        loop {
-            let taken = Post::query()
-                .filter(Post::slug.eq(&candidate))
+        support::uniqueSlug(source, "post", |candidate| async move {
+            Post::query()
+                .filter(Post::slug.eq(candidate))
                 .filter(ignore.map(|id| Post::id.ne(id)))
                 .exists()
-                .await?;
-
-            if !taken {
-                return Ok(candidate);
-            }
-
-            candidate = format!("{base}-{counter}");
-            counter += 1;
-        }
+                .await
+        })
+        .await
     }
 
     /// The status and publish time to store for a requested status.
