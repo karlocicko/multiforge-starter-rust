@@ -1,9 +1,11 @@
 use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::mail::Address;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
+
+use crate::blog::Post;
 
 #[model]
 #[derive(Authenticatable, MustVerifyEmail)]
@@ -23,9 +25,29 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+
+    /// The posts this user wrote, as their author.
+    #[has_many]
+    pub posts: HasMany<Post>,
 }
 
 impl User {
+    /// The author's public profile, such as `/blog/authors/jane-doe`.
+    pub fn public_path(&self) -> String {
+        match &self.slug {
+            Some(slug) => format!("/blog/authors/{slug}"),
+            None => format!("/blog/authors/{}", self.id),
+        }
+    }
+
+    /// The author's profile links, for `sameAs` in structured data.
+    pub fn same_as_urls(&self) -> Vec<&str> {
+        [&self.website_url, &self.linkedin_url, &self.x_url]
+            .into_iter()
+            .filter_map(|url| url.as_deref())
+            .collect()
+    }
+
     /// A slug derived from `source` that no other user has, falling back to `author`...
     pub async fn unique_slug(source: &str, ignore: Option<u64>) -> laravel::Result<String> {
         let base = match source.ascii().slug() {

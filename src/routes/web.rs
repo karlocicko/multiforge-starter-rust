@@ -8,6 +8,7 @@ use crate::http::handlers::auth::{
 };
 use crate::http::handlers::settings::{profile, security};
 use crate::http::handlers::{admin, welcome};
+use crate::http::middleware::normalize_input::{normalize_redirect_paths, slugify_slug};
 use crate::http::middleware::password_confirmation::require_password;
 
 pub fn routes(route: &mut Router) {
@@ -88,6 +89,29 @@ pub fn routes(route: &mut Router) {
                 route.get("/categories/{category}/edit", admin::categories::edit);
                 route.put("/categories/{category}", admin::categories::update);
                 route.delete("/categories/{category}", admin::categories::destroy);
+
+                route
+                    .get("/redirects", admin::redirects::index)
+                    .with_head(Head::new().title("Redirects"));
+                route
+                    .post("/redirects", admin::redirects::store)
+                    .middleware(normalize_redirect_paths);
+                route
+                    .get("/redirects/{redirect}/edit", admin::redirects::edit)
+                    .with_head(Head::new().title("Edit redirect"));
+                route
+                    .put("/redirects/{redirect}", admin::redirects::update)
+                    .middleware(normalize_redirect_paths);
+                route.delete("/redirects/{redirect}", admin::redirects::destroy);
+
+                route
+                    .get("/authors", admin::authors::index)
+                    .with_head(Head::new().title("Authors"));
+                route.post("/authors", admin::authors::store).middleware(slugify_slug);
+                route
+                    .put("/authors/{user}", admin::authors::update)
+                    .middleware(slugify_slug);
+                route.delete("/authors/{user}", admin::authors::destroy);
             });
     });
 

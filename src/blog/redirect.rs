@@ -1,5 +1,31 @@
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::prelude::*;
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
+
+/// The HTTP statuses an editor may choose for a redirect.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
+pub enum RedirectStatus {
+    #[serde(rename = "301")]
+    MovedPermanently,
+    #[serde(rename = "302")]
+    Found,
+    #[serde(rename = "307")]
+    TemporaryRedirect,
+    #[serde(rename = "308")]
+    PermanentRedirect,
+}
+
+impl RedirectStatus {
+    pub fn code(self) -> i16 {
+        match self {
+            RedirectStatus::MovedPermanently => 301,
+            RedirectStatus::Found => 302,
+            RedirectStatus::TemporaryRedirect => 307,
+            RedirectStatus::PermanentRedirect => 308,
+        }
+    }
+}
 
 #[model]
 pub struct Redirect {
@@ -12,7 +38,22 @@ pub struct Redirect {
     pub updated_at: Timestamp,
 }
 
+/// The editable fields of a redirect, with both paths already normalized.
+pub struct RedirectData {
+    pub from_path: String,
+    pub to_path: String,
+    pub status: RedirectStatus,
+}
+
 impl Redirect {
+    /// The redirect for a request path, if one is configured.
+    pub async fn for_path(path: &str) -> laravel::Result<Option<Redirect>> {
+        Redirect::query()
+            .filter(Redirect::from_path.eq(Redirect::normalize_path(path)))
+            .first()
+            .await
+    }
+
     /// Normalizes a path or absolute URL to `/segment/...` without a trailing slash.
     pub fn normalize_path(path: &str) -> String {
         let path = path.trim();
